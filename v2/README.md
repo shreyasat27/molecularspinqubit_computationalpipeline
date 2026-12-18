@@ -1,6 +1,6 @@
 # Molecular spin-qubit screening pipeline, version 2
 
-Repository: https://github.com/shreyasat27/molecularspinqubit_computationalpipeline (the internship version is at the top level; this version 2 is in `v2/` on the `v2` branch: https://github.com/shreyasat27/molecularspinqubit_computationalpipeline/tree/v2/v2).
+Repository: https://github.com/shreyasat27/molecularspinqubit_computationalpipeline (the internship version is at the top level; this version 2 is in `v2/`: https://github.com/shreyasat27/molecularspinqubit_computationalpipeline/tree/main/v2).
 
 Authors: Shreya Satsangi, Chumuiria Debbarma, Suranjan Shil (order fixed 18 Dec 2026; affiliations to confirm).
 
