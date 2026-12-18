@@ -1,0 +1,9 @@
+c= 111.4 M cD=  0.0 r_min=4.0 r_max=25 r_dip=6 order=2 seeds=3 N~4325  T2=2.9 us  n=3.05  61s
+c= 111.4 M cD=  0.0 r_min=4.0 r_max=12 r_dip=6 order=2 seeds=3 N~452  T2=2.47 us  n=2.35  4s
+  actual_reduction = cost - cost_new
+c= 111.4 M cD=  0.0 r_min=4.0 r_max=12 r_dip=6 order=3 seeds=3 N~452  T2=None us  n=None  434s
+c=  50.0 M cD= 61.4 r_min=4.0 r_max=20 r_dip=7.836515180394668 order=2 seeds=3 N~2195  T2=7.66 us  n=2.41  88s
+c=  20.0 M cD= 91.4 r_min=4.0 r_max=20 r_dip=10.635787429188351 order=2 seeds=3 N~2201  T2=12.7 us  n=2.27  237s
+c=  10.0 M cD=101.4 r_min=4.0 r_max=20 r_dip=13.400252464241682 order=2 seeds=3 N~2204  T2=19.76 us  n=1.81  434s
+c=   5.0 M cD=106.4 r_min=4.0 r_max=20 r_dip=16.88326015360374 order=2 seeds=3 N~2207  T2=28.34 us  n=3.02  751s
+done

@@ -1,0 +1,5 @@
+2026-12-17 19:01:09  [tempo] t2 (water_glycerol@1.000000, molecule-d): T2 = 3.28 us, n = 3.08, 2192 bath spins, 88 s
+2026-12-17 19:03:11  [tempo] t2 (water_glycerol@0.269300, molecule-d): T2 = 10.88 us, n = 2.27, 2192 bath spins, 122 s
+2026-12-17 19:05:26  [tempo] t2 (water_glycerol@0.089767, molecule-d): T2 = 23.68 us, n = 2.75, 2192 bath spins, 136 s
+2026-12-17 19:08:03  [tempo] t2 (water_glycerol@0.026930, molecule-d): T2 = 32.01 us, n = 3.22, 2192 bath spins, 157 s
+2026-12-17 19:10:39  [tempo] t2 (water_glycerol@0.008977, molecule-d): T2 = 32.19 us, n = 3.21, 2192 bath spins, 156 s

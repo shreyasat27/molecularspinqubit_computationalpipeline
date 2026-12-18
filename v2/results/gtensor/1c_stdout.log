@@ -1,0 +1,30 @@
+2026-12-16 22:06:23  1(c): loaded triplet UB3LYP wavefunction, E = -1601.24596520, nao = 685
+2026-12-16 22:06:30  1(c): full DFT hyperfine done (FC + spin dipolar)
+tot grids = 806552
+
+
+******** <class 'pyscf.prop.gtensor.uks.GTensor'> for <class 'pyscf.df.df_jk.DFUKS'> (In testing) ********
+Common gauge = [-0.05028493  0.88822143 -0.33230397]
+with cphf = <function gen_vind.<locals>.vind at 0x10efd20c0>
+CPHF conv_tol = 1e-09
+CPHF max_cycle_cphf = 20
+dia_soc2e = False
+para_soc2e = False
+so_eff_charge = True (1e SO effective charge)
+RMC = -0.00029827218138412325
+GC(1e) [0.00018099 0.00028183 0.00024104]
+******** <class 'pyscf.df.df.DF'> ********
+auxbasis = def2-universal-jkfit
+max_memory = 3000
+_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpfiwgvnb5
+
+WARN: Krylov solver reached subspace convergence but true residual |aop(x)+x-b| = 4.834e-08 exceeds tolerance 1.0e-09. Falling back to per-root solve.
+
+SOC(1e)/OZ [0.00335448 0.00577028 0.00201726]
+free electron g 2.00231930436182
+g-tensor diamagnetic terms [-1.09542534e-04 -6.19646696e-05 -1.94457291e-05]
+g-tensor paramagnetic terms [0.00335403 0.00577097 0.00201702]
+g-tensor total [2.00556379 2.00802831 2.00431688]
+g-shift (ppt) [3.24449002 5.70900853 1.99757125]
+2026-12-16 22:59:25  1(c) koseki: g = [2.00803 2.00556 2.00432], g_iso = 2.00597 (3163s)
+2026-12-16 22:59:25  1c done

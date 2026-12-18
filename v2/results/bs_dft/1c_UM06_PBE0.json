@@ -1,0 +1,45 @@
+{
+  "system": "1(c)@UM06",
+  "xc": "PBE0",
+  "xc_pyscf": "pbe0",
+  "basis": "6-31g(d,p)",
+  "cart": true,
+  "density_fit": true,
+  "grid_level": 3,
+  "hs": {
+    "label": "HS",
+    "spin2S": 2,
+    "energy": -1599.4471249999242,
+    "s2": 2.0489356981418894,
+    "converged": true,
+    "cycles": 23,
+    "seconds": 1261.30015707016,
+    "site_spins": {
+      "NO_A": 0.8243248379936452,
+      "NO_B": 0.8233745095965734
+    }
+  },
+  "bs": {
+    "label": "BS",
+    "spin2S": 0,
+    "energy": -1599.4470798950033,
+    "s2": 1.0486971308446158,
+    "converged": true,
+    "cycles": 21,
+    "seconds": 1047.8414568901062,
+    "site_spins": {
+      "NO_A": -0.8265276408924658,
+      "NO_B": 0.8227532564866915
+    }
+  },
+  "J_cm": 9.897024780847069,
+  "J_ghz": 296.7053385937054,
+  "gap_2J_ghz": 593.4106771874108,
+  "notes": [
+    "density fitting, auxbasis=def2-universal-jkfit"
+  ],
+  "job": "1c_UM06_PBE0",
+  "geometry": "IJQC 2015 SI, 1(c) UM06/6-31G(d,p)",
+  "pyscf": "2.15.0",
+  "wall_seconds": 2310.081111907959
+}

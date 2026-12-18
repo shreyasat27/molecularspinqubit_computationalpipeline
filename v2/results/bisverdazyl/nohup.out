@@ -1,0 +1,8 @@
+2026-12-17 11:12:55  [bisverdazyl para B3LYP] HS E = -1446.05856368  <S2> = 2.0407  conv=True  633s
+2026-12-17 14:17:44  [bisverdazyl para B3LYP] BS E = -1446.05876395  <S2> = 1.0474  conv=True  11088s
+2026-12-17 14:17:44  [bisverdazyl para B3LYP] J = -44.252 cm-1  (2J = -2653.3 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-17 14:17:45  para B3LYP: J = -44.25 cm-1 (expt -14.9)
+2026-12-17 14:28:55  [bisverdazyl meta B3LYP] HS E = -1446.05897697  <S2> = 2.0477  conv=True  669s
+2026-12-17 18:57:43  [bisverdazyl meta B3LYP] BS E = -1446.05881222  <S2> = 1.0425  conv=True  16128s
+2026-12-17 18:57:43  [bisverdazyl meta B3LYP] J = 35.972 cm-1  (2J = 2156.8 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-17 18:57:44  meta B3LYP: J = 35.97 cm-1 (expt 9.65)

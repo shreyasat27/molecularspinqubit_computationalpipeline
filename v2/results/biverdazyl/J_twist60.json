@@ -1,0 +1,42 @@
+{
+  "system": "biverdazyl twist 60",
+  "xc": "B3LYP",
+  "xc_pyscf": "b3lypg",
+  "basis": "6-31g(d,p)",
+  "cart": true,
+  "density_fit": true,
+  "grid_level": 3,
+  "hs": {
+    "label": "HS",
+    "spin2S": 2,
+    "energy": -900.437817366327,
+    "s2": 2.037624467108273,
+    "converged": true,
+    "cycles": 16,
+    "seconds": 117.66577792167664,
+    "site_spins": {
+      "ringA": 1.1824252756713418,
+      "ringB": 1.182438854471489
+    }
+  },
+  "bs": {
+    "label": "BS",
+    "spin2S": 0,
+    "energy": -900.4386306049307,
+    "s2": 1.035859155240047,
+    "converged": true,
+    "cycles": 11,
+    "seconds": 3414.675997018814,
+    "site_spins": {
+      "ringA": 1.19764259613964,
+      "ringB": -1.1976767837676254
+    }
+  },
+  "J_cm": -178.17071589311863,
+  "J_ghz": -5341.42368612177,
+  "gap_2J_ghz": -10682.84737224354,
+  "notes": [
+    "density fitting, auxbasis=def2-universal-jkfit"
+  ],
+  "twist_deg": 60
+}

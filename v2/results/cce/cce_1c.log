@@ -1,0 +1,7 @@
+solvent=none r_excl=2.5 r_dip=6.0 order=2 orient=3 seeds=1 N=57  T2=17.02 us  n=2.03  1s
+solvent=D r_excl=2.5 r_dip=6.0 order=2 orient=3 seeds=2 N=2219  T2=16.51 us  n=2.09  122s
+solvent=H r_excl=2.5 r_dip=6.0 order=2 orient=3 seeds=3 N=2202  T2=4.29 us  n=2.69  109s
+solvent=H r_excl=2.0 r_dip=6.0 order=2 orient=3 seeds=3 N=2220  T2=3.65 us  n=2.35  104s
+solvent=H r_excl=3.0 r_dip=6.0 order=2 orient=3 seeds=3 N=2177  T2=4.98 us  n=2.96  96s
+solvent=H r_excl=2.5 r_dip=8.0 order=2 orient=1 seeds=3 N=2202  T2=3.84 us  n=2.52  76s
+done

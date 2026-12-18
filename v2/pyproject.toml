@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msq"
+version = "0.2.0.dev0"
+description = "Molecular spin-qubit screening pipeline v2 (Satsangi, Debbarma, Shil)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "matplotlib", "qutip>=5"]
+
+[project.optional-dependencies]
+dft = ["pyscf"]
+cce = ["pycce"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:anyio"
+markers = ["slow: runs a small DFT + CCE end to end"]

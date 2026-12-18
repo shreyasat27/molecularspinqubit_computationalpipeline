@@ -1,0 +1,5 @@
+2026-12-17 19:47:53  [proxyl_maleimide] t2 (water_glycerol_80_20@1): T2 = 3.37 us, n = 2.16, 2173 bath spins, 77 s
+2026-12-17 19:49:20  [proxyl_maleimide] t2 (water_glycerol_80_20@0.75): T2 = 4.2 us, n = 1.88, 2173 bath spins, 87 s
+2026-12-17 19:51:00  [proxyl_maleimide] t2 (water_glycerol_80_20@0.5): T2 = 6.18 us, n = 2.88, 2173 bath spins, 101 s
+2026-12-17 19:52:59  [proxyl_maleimide] t2 (water_glycerol_80_20@0.25): T2 = 11.19 us, n = 2.56, 2173 bath spins, 119 s
+2026-12-17 19:55:31  [proxyl_maleimide] t2 (water_glycerol_80_20@0): T2 = 36.48 us, n = 2.51, 2173 bath spins, 152 s

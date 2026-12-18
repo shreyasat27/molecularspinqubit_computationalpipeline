@@ -1,0 +1,44 @@
+{
+  "system": "bisverdazyl para",
+  "xc": "B3LYP",
+  "xc_pyscf": "b3lypg",
+  "basis": "6-31g(d,p)",
+  "cart": true,
+  "density_fit": true,
+  "grid_level": 3,
+  "hs": {
+    "label": "HS",
+    "spin2S": 2,
+    "energy": -1446.0585636787578,
+    "s2": 2.0407199551626007,
+    "converged": true,
+    "cycles": 17,
+    "seconds": 632.680958032608,
+    "site_spins": {
+      "ringA": 1.177268594738797,
+      "ringB": 1.1772685943562213
+    }
+  },
+  "bs": {
+    "label": "BS",
+    "spin2S": 0,
+    "energy": -1446.058763948085,
+    "s2": 1.0474438781576794,
+    "converged": true,
+    "cycles": 15,
+    "seconds": 11088.226777076721,
+    "site_spins": {
+      "ringA": 1.1859473982303825,
+      "ringB": -1.1859504231092617
+    }
+  },
+  "J_cm": -44.25158099491836,
+  "J_ghz": -1326.629023685266,
+  "gap_2J_ghz": -2653.258047370532,
+  "notes": [
+    "density fitting, auxbasis=def2-universal-jkfit"
+  ],
+  "isomer": "para",
+  "J_expt_cm": -14.9,
+  "geometry": "X-ray"
+}

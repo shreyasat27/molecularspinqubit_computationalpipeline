@@ -1,0 +1,9 @@
+c= 111.4 M r_min=4.0 r_max=15 r_dip=6 order=2 seeds=3 N~908  T2=3.62 us  n=2.91  10s
+c= 111.4 M r_min=4.0 r_max=20 r_dip=6 order=2 seeds=3 N~2196  T2=2.92 us  n=3.04  24s
+c= 111.4 M r_min=4.0 r_max=20 r_dip=8 order=2 seeds=3 N~2196  T2=2.91 us  n=3.04  50s
+c= 111.4 M r_min=3.5 r_max=20 r_dip=6 order=2 seeds=3 N~2202  T2=2.66 us  n=2.96  23s
+c= 111.4 M r_min=5.0 r_max=20 r_dip=6 order=2 seeds=3 N~2179  T2=3.7 us  n=3.22  22s
+c=  50.0 M r_min=4.0 r_max=20 r_dip=7.836515180394668 order=2 seeds=3 N~978  T2=7.72 us  n=2.47  9s
+c=  20.0 M r_min=4.0 r_max=20 r_dip=10.635787429188351 order=2 seeds=3 N~386  T2=13.02 us  n=2.22  3s
+c=  10.0 M r_min=4.0 r_max=20 r_dip=13.400252464241682 order=2 seeds=3 N~190  T2=28.26 us  n=1.6  1s
+done

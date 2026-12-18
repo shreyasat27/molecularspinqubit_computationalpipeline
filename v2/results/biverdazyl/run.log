@@ -1,0 +1,31 @@
+2026-12-16 16:49:57  optimising triplet; start dihedral 180.0
+2026-12-16 17:14:24  optimisation done in 1467s
+2026-12-16 17:16:31  [biverdazyl twist 0 B3LYP] HS E = -900.43816103  <S2> = 2.0333  conv=True  127s
+2026-12-16 17:18:15  [biverdazyl twist 0 B3LYP] BS E = -900.44077922  <S2> = 1.0231  conv=True  104s
+2026-12-16 17:18:15  [biverdazyl twist 0 B3LYP] J = -568.805 cm-1  (2J = -34104.7 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-16 17:18:15  twist 0: J = -568.8 cm-1 (expt -380)
+2026-12-16 17:20:02  [biverdazyl twist 30 B3LYP] HS E = -900.43883028  <S2> = 2.0345  conv=True  107s
+2026-12-16 17:22:01  [biverdazyl twist 30 B3LYP] BS E = -900.40148921  <S2> = 1.0004  conv=True  119s
+2026-12-16 17:22:01  [biverdazyl twist 30 B3LYP] J = 7925.138 cm-1  (2J = 475179.3 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-16 17:22:01  twist 30: J = 7925.1 cm-1 (expt -380)
+2026-12-16 17:23:56  [biverdazyl twist 60 B3LYP] HS E = -900.43781736  <S2> = 2.0376  conv=True  115s
+2026-12-16 17:25:43  [biverdazyl twist 60 B3LYP] BS E = -900.40016994  <S2> = 1.0003  conv=True  107s
+2026-12-16 17:25:43  [biverdazyl twist 60 B3LYP] J = 7965.677 cm-1  (2J = 477610.0 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-16 17:25:43  twist 60: J = 7965.7 cm-1 (expt -380)
+2026-12-16 17:25:43  all done
+2026-12-16 17:27:29  [biverdazyl twist 0 B3LYP] HS E = -900.43816103  <S2> = 2.0333  conv=True  101s
+2026-12-16 17:53:16  [biverdazyl twist 0 B3LYP] BS E = -900.44077923  <S2> = 1.0231  conv=True  1546s
+2026-12-16 17:53:16  [biverdazyl twist 0 B3LYP] J = -568.806 cm-1  (2J = -34104.7 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-16 17:53:16  twist 0: J = -568.8 cm-1 (expt -380)
+2026-12-16 17:54:54  [biverdazyl twist 30 B3LYP] HS E = -900.43883029  <S2> = 2.0345  conv=True  98s
+2026-12-16 18:24:51  [biverdazyl twist 30 B3LYP] BS instability followed: E = -900.44010243
+2026-12-16 20:04:59  [biverdazyl twist 30 B3LYP] BS E = -900.44010243  <S2> = 1.0461  conv=True  7805s
+2026-12-16 20:04:59  [biverdazyl twist 30 B3LYP] J = -282.468 cm-1  (2J = -16936.4 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-16 20:04:59  twist 30: J = -282.5 cm-1 (expt -380)
+2026-12-16 20:06:57  [biverdazyl twist 60 B3LYP] HS E = -900.43781737  <S2> = 2.0376  conv=True  118s
+2026-12-16 20:37:33  [biverdazyl twist 60 B3LYP] BS instability followed: E = -900.43863060
+2026-12-16 21:03:52  [biverdazyl twist 60 B3LYP] BS E = -900.43863060  <S2> = 1.0359  conv=True  3415s
+2026-12-16 21:03:52  [biverdazyl twist 60 B3LYP] J = -178.171 cm-1  (2J = -10682.8 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-16 21:03:52  twist 60: J = -178.2 cm-1 (expt -380)
+2026-12-16 21:03:52  all done
+2026-12-18 10:32:00  [biverdazyl twist 0 M06-2X M06-2X] HS E = -900.06932541  <S2> = 2.0423  conv=True  340s

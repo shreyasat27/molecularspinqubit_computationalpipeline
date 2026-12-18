@@ -1,0 +1,4 @@
+2026-12-17 19:10:40  [proxyl_maleimide] opt: UKS B3LYP/6-31g(d,p) optimisation of 34 atoms (multiplicity 2)
+2026-12-17 19:45:18  [proxyl_maleimide] opt: done in 2078 s
+2026-12-17 19:46:35  [proxyl_maleimide] scf: E = -802.66173437, <S2> = 0.7538, nbf = 340, 77 s
+2026-12-17 19:46:36  [proxyl_maleimide] hyperfine: largest |A| H 8.23 MHz, N 77.12 MHz, F 0.00 MHz, P 0.00 MHz, B 0.00 MHz

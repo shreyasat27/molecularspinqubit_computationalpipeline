@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "solvent": "H",
+   "mol_deuterated": false,
+   "T2_us": 4.324255221907651,
+   "stretch": 2.770260154569665
+  },
+  {
+   "solvent": "H",
+   "mol_deuterated": true,
+   "T2_us": 4.448871783159436,
+   "stretch": 2.810611799770056
+  },
+  {
+   "solvent": "D",
+   "mol_deuterated": false,
+   "T2_us": 16.51015953513595,
+   "stretch": 2.0830264319934892
+  },
+  {
+   "solvent": "D",
+   "mol_deuterated": true,
+   "T2_us": 42.38731551484213,
+   "stretch": 2.9273966381184007
+  }
+ ]
+}

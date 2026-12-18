@@ -1,0 +1,146 @@
+{
+ "rows": [
+  {
+   "set": "Canarie 2020",
+   "case": "canarie_TEMPO",
+   "molecule": "TEMPO",
+   "mol_deuterated": false,
+   "solvent": "H",
+   "B_T": 1.1753615438262324,
+   "T2_pred": 3.269102959489354,
+   "T2_meas": 4.33
+  },
+  {
+   "set": "Canarie 2020",
+   "case": "canarie_d18TEMPO",
+   "molecule": "TEMPO",
+   "mol_deuterated": true,
+   "solvent": "H",
+   "B_T": 1.1753615438262324,
+   "T2_pred": 3.2808572815863393,
+   "T2_meas": 4.23
+  },
+  {
+   "set": "Jahn 2022",
+   "case": "d18-TEMPO [1H]=111.4 M",
+   "molecule": "TEMPO",
+   "mol_deuterated": true,
+   "solvent": "water_glycerol@1.000000",
+   "B_T": 1.2038551570098988,
+   "T2_pred": 3.2808561821942215,
+   "T2_meas": 4.35,
+   "note": "Jahn's fitted law 93 us*[1H/M]^-0.65, not a single data point"
+  },
+  {
+   "set": "Jahn 2022",
+   "case": "d18-TEMPO [1H]=30 M",
+   "molecule": "TEMPO",
+   "mol_deuterated": true,
+   "solvent": "water_glycerol@0.269300",
+   "B_T": 1.2038551570098988,
+   "T2_pred": 10.875557716586535,
+   "T2_meas": 10.19,
+   "note": "Jahn's fitted law 93 us*[1H/M]^-0.65, not a single data point"
+  },
+  {
+   "set": "Jahn 2022",
+   "case": "d18-TEMPO [1H]=10 M",
+   "molecule": "TEMPO",
+   "mol_deuterated": true,
+   "solvent": "water_glycerol@0.089767",
+   "B_T": 1.2038551570098988,
+   "T2_pred": 23.681384916881413,
+   "T2_meas": 20.82,
+   "note": "Jahn's fitted law 93 us*[1H/M]^-0.65, not a single data point"
+  },
+  {
+   "set": "Jahn 2022",
+   "case": "d18-TEMPO [1H]=3 M",
+   "molecule": "TEMPO",
+   "mol_deuterated": true,
+   "solvent": "water_glycerol@0.026930",
+   "B_T": 1.2038551570098988,
+   "T2_pred": 32.011422788748696,
+   "T2_meas": 45.54,
+   "note": "Jahn's fitted law 93 us*[1H/M]^-0.65, not a single data point"
+  },
+  {
+   "set": "Jahn 2022",
+   "case": "d18-TEMPO [1H]=1 M",
+   "molecule": "TEMPO",
+   "mol_deuterated": true,
+   "solvent": "water_glycerol@0.008977",
+   "B_T": 1.2038551570098988,
+   "T2_pred": 32.18599040190894,
+   "T2_meas": 93.0,
+   "note": "Jahn's fitted law 93 us*[1H/M]^-0.65, not a single data point (text: ~70 us at 1 M)"
+  },
+  {
+   "set": "Bahrenberg 2021",
+   "case": "PROXYL 100 % protonated",
+   "molecule": "3-maleimido-PROXYL",
+   "mol_deuterated": false,
+   "solvent": "water_glycerol_80_20@1",
+   "B_T": 3.380054863912408,
+   "T2_pred": 3.3659700781299042,
+   "T2_meas": 2.14
+  },
+  {
+   "set": "Bahrenberg 2021",
+   "case": "PROXYL 75 % protonated",
+   "molecule": "3-maleimido-PROXYL",
+   "mol_deuterated": false,
+   "solvent": "water_glycerol_80_20@0.75",
+   "B_T": 3.380054863912408,
+   "T2_pred": 4.2040798211480785,
+   "T2_meas": 2.72
+  },
+  {
+   "set": "Bahrenberg 2021",
+   "case": "PROXYL 50 % protonated",
+   "molecule": "3-maleimido-PROXYL",
+   "mol_deuterated": false,
+   "solvent": "water_glycerol_80_20@0.5",
+   "B_T": 3.380054863912408,
+   "T2_pred": 6.175668394140597,
+   "T2_meas": 3.31
+  },
+  {
+   "set": "Bahrenberg 2021",
+   "case": "PROXYL 25 % protonated",
+   "molecule": "3-maleimido-PROXYL",
+   "mol_deuterated": false,
+   "solvent": "water_glycerol_80_20@0.25",
+   "B_T": 3.380054863912408,
+   "T2_pred": 11.190169180646034,
+   "T2_meas": 4.29
+  },
+  {
+   "set": "Bahrenberg 2021",
+   "case": "PROXYL 0 % protonated",
+   "molecule": "3-maleimido-PROXYL",
+   "mol_deuterated": false,
+   "solvent": "water_glycerol_80_20@0",
+   "B_T": 3.380054863912408,
+   "T2_pred": 36.48441465898453,
+   "T2_meas": 6.4
+  }
+ ],
+ "summary": {
+  "spearman_within_series": {
+   "Jahn 2022": 0.9999999999999999,
+   "Bahrenberg 2021": 0.9999999999999999
+  },
+  "spearman_rho": 0.6153846153846154,
+  "spearman_p": 0.033169901090105904,
+  "n": 12,
+  "ratio_pred_over_meas": {
+   "median": 1.1023559666112197,
+   "min": 0.3460859183000961,
+   "max": 5.700689790466332
+  },
+  "jahn_exponent_pred": -0.48571379243056034,
+  "jahn_exponent_meas": -0.65,
+  "jahn_exponent_meas_err": 0.05
+ }
+}

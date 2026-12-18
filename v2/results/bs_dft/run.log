@@ -1,0 +1,22 @@
+2026-12-14 19:26:18  start; pyscf 2.15.0; jobs all
+2026-12-15 10:31:53  [1(c)@UM06 M06] HS E = -1600.20576261  <S2> = 2.0388  conv=True  54335s
+2026-12-15 11:31:47  [1(c)@UM06 M06] BS E = -1600.20570370  <S2> = 1.0378  conv=True  3593s
+2026-12-15 11:31:47  [1(c)@UM06 M06] J = 12.917 cm-1  (2J = 774.5 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-15 11:31:48  1c_UM06_M06: J = 12.917 cm-1; site spins BS {'NO_A': -0.8228225372328348, 'NO_B': 0.8209707864290912}; 57929s total
+2026-12-15 11:51:22  [1(c)@UM06 B3LYP] HS E = -1601.24596520  <S2> = 2.0370  conv=True  1174s
+2026-12-15 12:10:52  [1(c)@UM06 B3LYP] BS E = -1601.24592201  <S2> = 1.0363  conv=True  1170s
+2026-12-15 12:10:52  [1(c)@UM06 B3LYP] J = 9.473 cm-1  (2J = 568.0 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-15 12:10:53  1c_UM06_B3LYP: J = 9.473 cm-1; site spins BS {'NO_A': -0.8145094697398247, 'NO_B': 0.8123186247647811}; 2345s total
+2026-12-15 12:31:55  [1(c)@UM06 PBE0] HS E = -1599.44712500  <S2> = 2.0489  conv=True  1261s
+2026-12-15 12:49:23  [1(c)@UM06 PBE0] BS E = -1599.44707990  <S2> = 1.0487  conv=True  1048s
+2026-12-15 12:49:23  [1(c)@UM06 PBE0] J = 9.897 cm-1  (2J = 593.4 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-15 12:49:23  1c_UM06_PBE0: J = 9.897 cm-1; site spins BS {'NO_A': -0.8265276408924658, 'NO_B': 0.8227532564866915}; 2310s total
+2026-12-15 13:11:11  [1(c)@UPBEPBE PBE0] HS E = -1599.44104233  <S2> = 2.0604  conv=True  1307s
+2026-12-15 13:30:06  [1(c)@UPBEPBE PBE0] BS E = -1599.44103225  <S2> = 1.0636  conv=True  1134s
+2026-12-15 13:30:06  [1(c)@UPBEPBE PBE0] J = 2.219 cm-1  (2J = 133.1 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-15 13:30:06  1c_UPBEPBE_PBE0: J = 2.219 cm-1; site spins BS {'NO_A': -0.8213032014880948, 'NO_B': 0.8196947918645314}; 2443s total
+2026-12-15 13:51:55  [1(c)@UPBEPBE B3LYP] HS E = -1601.24681727  <S2> = 2.0447  conv=True  1308s
+2026-12-15 14:09:45  [1(c)@UPBEPBE B3LYP] BS E = -1601.24679489  <S2> = 1.0458  conv=True  1070s
+2026-12-15 14:09:45  [1(c)@UPBEPBE B3LYP] J = 4.917 cm-1  (2J = 294.8 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-15 14:09:45  1c_UPBEPBE_B3LYP: J = 4.917 cm-1; site spins BS {'NO_A': -0.8089314358503177, 'NO_B': 0.8091343443446387}; 2379s total
+2026-12-15 14:09:45  all requested jobs finished
