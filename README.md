@@ -9,3 +9,5 @@ This repo has a PDF report where you can find information regarding the project.
 For literature readings, we have a document where we have mentioned the links to the papers that we used in the project to gain insight and understanding of the project. 
 
 
+
+Version 2 and the website are under the [MIT licence](LICENSE); [two exceptions](v2/README.md#licence) are listed in the v2 README. The licence does not cover the older internship files on this page.

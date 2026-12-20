@@ -100,3 +100,10 @@ The IJQC 2015 supporting information (Bhattacharya et al., doi:10.1002/qua.24981
 - PyCCE 1.1.1 needs NumPy 2 / SciPy / pandas shims; `msq.decoherence.pycce_compat` supplies them and site-packages stays unedited.
 - pyscf-properties' open-shell CPKS response stacks unflattened alpha/beta blocks and fails with PySCF 2.15; `msq.dft.properties.gen_vind` replaces it.
 - pyscf-properties' bare-charge SSO+SOO g option is wrong by about 45 % on TEMPO and its direct spin–spin D needs nao⁴ memory; neither is used.
+
+## Licence
+
+[MIT](LICENSE) for this version 2 code and the website: use it, change it and share it, keeping the copyright notice. Two exceptions:
+
+- `gen_vind` in `src/msq/dft/properties.py` is adapted from [pyscf-properties](https://github.com/pyscf/properties), [Apache 2.0](licenses/Apache-2.0.txt).
+- The geometries in `data/` come from the supporting information of Bhattacharya et al. (2015), doi:10.1002/qua.24981. Cite that paper if you use them.

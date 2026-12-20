@@ -41,6 +41,7 @@ def gen_vind(mf):
     Same as pyscf.prop.nmr.uhf.gen_vind, except that the alpha and beta blocks are
     flattened before stacking: upstream stacks (n, nmo, nocc_a) with (n, nmo, nocc_b),
     which fails for any open-shell system with the PySCF 2.15 ucphf solver.
+    Adapted from pyscf-properties (The PySCF Developers, Apache License 2.0; licenses/Apache-2.0.txt).
     """
     from functools import reduce
     vresp = mf.gen_response(hermi=2)
