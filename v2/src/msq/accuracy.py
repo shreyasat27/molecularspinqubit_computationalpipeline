@@ -219,13 +219,15 @@ _reg("D/point-dipole", MethodAccuracy(
     benchmarks=(
         Benchmark("biverdazyl |D|, planar geometry", 0.0485, 0.038, "cm-1", "results/zfs/zfs_benchmark.json",
                   "Brook et al., J. Phys. Chem. 100, 2066 (1996), frozen CHCl3"),
+        Benchmark("BTurea |D| (spins 11.8 A apart)", 48.3, 52.8, "MHz", "results/bturea/comparison.json",
+                  "Hu et al., J. Chem. Phys. 128, 052302 (2008), Table II: d = 35.2 +- 1.9 MHz, D = 1.5 d"),
     ),
     valid_for="two radical centres, each localised on its own fragment; light atoms",
     not_valid_for="spin-orbit D (heavy atoms, metals); centres sharing atoms",
     upgrade="full McWeeny-Mizuno spin-spin D with density fitting (needs a DF implementation); CASSCF for metals",
     notes="Experiment is in solution, where the biverdazyl is probably twisted: computed |D| is 0.043 cm-1 at 30 "
           "and 0.034 at 60 degrees, bracketing 0.038. A single point dipole gives 0.049-0.051 at every twist. "
-          "One benchmark only."))
+          "BTurea's distance comes out 3 % long, which by itself accounts for its low D. Two benchmarks only."))
 
 _reg("T1/toy", MethodAccuracy(
     observable="T1", method="phenomenological direct + Raman + Orbach toy",

@@ -1,0 +1,42 @@
+{
+ "system": "BTurea",
+ "xc": "B3LYP",
+ "xc_pyscf": "b3lypg",
+ "basis": "6-31g(d,p)",
+ "cart": true,
+ "density_fit": true,
+ "grid_level": 3,
+ "hs": {
+  "label": "HS",
+  "spin2S": 2,
+  "energy": -1190.351095930394,
+  "s2": 2.0073624352203723,
+  "converged": true,
+  "cycles": 4,
+  "seconds": 162.089026927948,
+  "site_spins": {
+   "A": 0.9843413706234172,
+   "B": 0.9843595557224253
+  }
+ },
+ "bs": {
+  "label": "BS",
+  "spin2S": 0,
+  "energy": -1190.3510959337286,
+  "s2": 1.007362344910831,
+  "converged": true,
+  "cycles": 9,
+  "seconds": 325.5223579406738,
+  "site_spins": {
+   "A": -0.9843393877070704,
+   "B": 0.98435863182426
+  }
+ },
+ "J_cm": -0.0007318737181965311,
+ "J_ghz": -0.021941022092373735,
+ "gap_2J_ghz": -0.04388204418474747,
+ "notes": [
+  "density fitting, auxbasis=def2-universal-jkfit",
+  "BS stability check skipped"
+ ]
+}

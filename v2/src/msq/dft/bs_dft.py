@@ -87,27 +87,40 @@ def _site_spins(mol, mf, sites: dict[str, list[int]] | None) -> dict:
     return {k: float(np.sum(spin_pop[v])) for k, v in sites.items()}
 
 
-def bs_guess_from_hs(mf_hs, mol_bs):
-    """Alpha: core + localised SOMO A; beta: core + localised SOMO B."""
-    from pyscf import lo
+def magnetic_orbitals(mf_hs):
+    """(localised pair of singly occupied orbitals, paired alpha orbitals, beta orbitals) of a triplet UKS.
+
+    The pair is the part of the occupied alpha space with no beta partner (corresponding orbitals), not
+    simply the two highest alpha orbitals, which need not be the radical ones.  It is then rotated to put
+    the two orbital centres as far apart as possible.  The rotation is scanned rather than iterated:
+    an iterative Boys localisation can stay stuck on the fully delocalised pair, a stationary point.
+    """
+    mol = mf_hs.mol
     mo_a, mo_b = mf_hs.mo_coeff
     occ_a, occ_b = mf_hs.mo_occ
-    na, nb = int(round(occ_a.sum())), int(round(occ_b.sum()))
-    if na - nb != 2:
+    a, b = mo_a[:, occ_a > 0], mo_b[:, occ_b > 0]
+    if a.shape[1] - b.shape[1] != 2:
         raise ValueError("high-spin reference must be a triplet")
-    somo = mo_a[:, nb:na]
-    # The delocalised (g/u-like) pair is a stationary point of the Boys functional,
-    # so start from the 45-degree mixtures, then refine.
-    somo = somo @ (np.array([[1.0, 1.0], [1.0, -1.0]]) / np.sqrt(2.0))
-    loc = lo.Boys(mf_hs.mol, somo).kernel()
-    core_a = mo_a[:, :nb]
-    core_b = mo_b[:, :nb]
+    o = a.T @ mol.intor_symmetric("int1e_ovlp") @ b
+    _, U = np.linalg.eigh(o @ o.T)                       # ascending: the two unpaired orbitals come first
+    pair, core_a = a @ U[:, :2], a @ U[:, 2:]
+    r = np.einsum("pi,xpq,qj->xij", pair, mol.intor_symmetric("int1e_r"), pair)
+    t = np.linspace(0, np.pi / 2, 181)
+    half, cross = (r[:, 0, 0] - r[:, 1, 1]) / 2, r[:, 0, 1]
+    sep = np.linalg.norm(np.outer(np.cos(2 * t), half) + np.outer(np.sin(2 * t), cross), axis=1)
+    c, q = np.cos(t[np.argmax(sep)]), np.sin(t[np.argmax(sep)])
+    return pair @ np.array([[c, -q], [q, c]]), core_a, b
+
+
+def bs_guess_from_hs(mf_hs, mol_bs=None):
+    """Alpha: paired orbitals + localised SOMO A; beta: paired orbitals + localised SOMO B."""
+    loc, core_a, core_b = magnetic_orbitals(mf_hs)
     ca = np.hstack([core_a, loc[:, [0]]])
     cb = np.hstack([core_b, loc[:, [1]]])
     return np.array([ca @ ca.T, cb @ cb.T]), loc
 
 
-def _dm_from_chk(path: str, mol, mf, log=print):
+def _dm_from_chk(path: str, mol, mf, log=print, e_max: float | None = None):
     """Density matrix from a PySCF checkpoint, or None if absent or for a different molecule/basis."""
     from pathlib import Path
     from pyscf import lib
@@ -121,6 +134,8 @@ def _dm_from_chk(path: str, mol, mf, log=print):
     if (m.natm != mol.natm or m.nao != mol.nao or m.spin != mol.spin
             or np.abs(m.atom_coords() - mol.atom_coords()).max() > 1e-6):
         log(f"restart: {path} is for a different molecule/basis/spin; starting fresh"); return None
+    if e_max is not None and float(d["e_tot"]) > e_max:
+        log(f"restart: {path} holds an excited state; starting fresh"); return None
     log(f"restart: initial density from {Path(path).name}")
     return mf.make_rdm1(d["mo_coeff"], d["mo_occ"])
 
@@ -151,7 +166,7 @@ def run_bs(atom: str, xc: str, system: str = "", basis: str = "6-31g(d,p)", cart
     dm0, _ = bs_guess_from_hs(mf, mol_bs)
     mfb = _uks(mol_bs, xc_p, density_fit, grid_level, conv_tol, max_cycle, auxbasis)
     if restart and chkfile:   # resume from the last saved BS iterate (kept only if it is a BS state)
-        dm_bs = _dm_from_chk(chkfile + ".bs.chk", mol_bs, mfb, log)
+        dm_bs = _dm_from_chk(chkfile + ".bs.chk", mol_bs, mfb, log, e_max=e_hs + 0.01)
         if dm_bs is not None:
             dm0 = dm_bs
     if chkfile:

@@ -98,7 +98,7 @@ The targets are those of a working quantum computer (10,000 gates within T2, 99.
 | T2 in ordinary (protonated) glass | within a factor 0.6–1.5 |
 | T2 in deuterated glass | much less certain, and up to about 6 times too long if the molecule keeps its CH₃ groups |
 | J | right sign, but 1.5–4 times too large. Treat it as an upper estimate. Below about 66 MHz it cannot be resolved at all |
-| D | one test molecule: 28 % too large in the flat geometry |
+| D | biverdazyl: 28 % too large in the flat geometry. BTurea: 9 % too small, 1.6 times the measurement error |
 
 Not covered: metal complexes, three or more unpaired electrons, concentrated solids, T1, and single-molecule readout. The report says what to measure instead.
 

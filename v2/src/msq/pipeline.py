@@ -370,6 +370,11 @@ class Pipeline:
         self.log(f"exchange: J = {r.J_cm:.3f} cm-1; notes {r.notes}")
         return self._save("exchange", d)
 
+    def usable_exchange(self):
+        """The exchange result, or None if it is missing or the calculation flagged it as unreliable."""
+        ex = self._cached("exchange")
+        return None if ex is None or any("unreliable" in n for n in ex.get("notes", [])) else ex
+
     def g(self):
         if (c := self._cached("g")) is not None:
             return c
@@ -559,7 +564,7 @@ class Pipeline:
             if k == "biradical":
                 ps.add(Parameter("g2", units.G_E, "", "condition: free-electron g", kind="condition"))
         if k == "biradical":
-            ex = self._cached("exchange")
+            ex = self.usable_exchange()
             if ex:
                 ps.add(accuracy.j_parameter(ex["J_cm"], f"{out}/exchange.json"))
             z = self._cached("zfs")
@@ -571,8 +576,10 @@ class Pipeline:
         hf = self._cached("hyperfine")
         if hf:
             a = max(r["A_max_abs"] for r in hf["nuclei"] if r["isotope"])
-            ps.add(accuracy.get("A/FC+SD-B3LYP").parameter("A_max", a, "MHz",
-                                                           f"{out}/hyperfine.json (1H, 14N; 13C at 1.1 % ignored)"))
+            note = "1H, 14N; 13C at 1.1 % ignored"
+            if k == "biradical":            # DFT gives A for the total spin S = 1, half of what one radical alone has
+                a, note = 2 * a, note + "; twice the triplet value = coupling to one radical"
+            ps.add(accuracy.get("A/FC+SD-B3LYP").parameter("A_max", a, "MHz", f"{out}/hyperfine.json ({note})"))
         t2 = self._cached(f"t2_{self.cond.solvent}")
         if t2 and t2["T2_us"]:
             from . import solvents as solv
@@ -606,7 +613,11 @@ class Pipeline:
                  f"Conditions: B = {self.cond.B_T} T, T = {self.cond.T_K} K, "
                  f"{self.cond.t_pi_ns:g} ns pi pulse, solvent '{self.cond.solvent}'.", "",
                  report(p, self.spec.name), "", "## Parameters", "", "```", ps.table(), "```", ""]
-        if k in ("monoradical", "biradical"):
+        if k == "biradical" and "J" not in ps:
+            why = "; ".join(n for n in (self._cached("exchange") or {}).get("notes", []) if "unreliable" in n)
+            parts += ["## Scorecard", "", f"Not evaluated: no usable J{f' ({why})' if why else ''}. Measure J, or delete "
+                      "exchange.json and run again with the stability check on."]
+        elif k in ("monoradical", "biradical"):
             res = scorecard.evaluate(ps)
             parts += ["## Scorecard", "", scorecard.markdown_table(res), ""]
             for v in res["verdicts"]:
@@ -641,7 +652,7 @@ class Pipeline:
             encodings=res["encodings"] if res else [],
             verdicts=[dict(criterion=v.criterion, observable=v.observable, lo=v.lo, hi=v.hi, unit=v.unit,
                            threshold=v.threshold, verdict=v.verdict) for v in res["verdicts"]] if res else []))
-        self.log(f"report written: {self.outdir / 'report.md'}")
+        self.log(f"report written: {_short(self.outdir / 'report.md')}")
         return txt
 
     def run(self, steps: list[str] | None = None) -> str:

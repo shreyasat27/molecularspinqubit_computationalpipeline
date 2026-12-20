@@ -22,7 +22,7 @@ PRESETS = [
                      D_MHz=-52.8, D_MHz_pm=2.9, B_T=0.34, T_K=77, t_pi_ns=16)),
     dict(label="Diradical 1(c) (our computed values)",
          note="Computed by this pipeline, not measured. Ranges are lopsided in the full report; here they are rounded to a symmetric ±. The full report also finds strong ¹⁴N echo modulation, which this page leaves out.",
-         values=dict(kind="two", name="Diradical 1(c)", g=2.006, g_pm=0.003, g2=2.006, A_MHz=30.7, A_MHz_pm=3.4, J=6.4,
+         values=dict(kind="two", name="Diradical 1(c)", g=2.006, g_pm=0.003, g2=2.006, A_MHz=61.4, A_MHz_pm=6.8, J=6.4,
                      J_pm=4.0, J_unit="cm-1", J_conv="-2J", D_MHz=-545, D_MHz_pm=164, E_MHz=35, T2_us=4.5, T2_us_pm=1.9,
                      B_T=0.34, T_K=4, t_pi_ns=16)),
 ]

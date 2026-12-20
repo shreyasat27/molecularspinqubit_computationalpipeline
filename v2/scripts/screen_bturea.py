@@ -45,6 +45,8 @@ def main():
     R = no_distance(xyz)
     z = json.loads((p.outdir / "zfs.json").read_text())
     ex = json.loads((p.outdir / "exchange.json").read_text())
+    if p.usable_exchange() is None:
+        raise SystemExit(f"no usable J: {ex['notes']}")
     J_mhz = ex["J_cm"] * units.convert(1.0, "cm-1", "GHz") * 1e3
     floor = accuracy.J_FLOOR_CM * units.convert(1.0, "cm-1", "GHz") * 1e3
     rows = [

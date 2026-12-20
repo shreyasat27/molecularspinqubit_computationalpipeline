@@ -11,7 +11,7 @@ Conditions: B = 0.34 T, T = 4.0 K, 16 ns pi pulse, solvent 'H'.
 | Observable | Needed for | Status | Method | Notes | Better with |
 |---|---|---|---|---|---|
 | exchange J | encoding; S-T gap; 2-qubit gate | **computed** | BS-DFT B3LYP, Yamaguchi | — | CASSCF/NEVPT2 or DDCI on the two magnetic orbitals (ORCA); a range-separated or higher-exact-exchange functional benchmarked on the same three molecules |
-| g tensor | qubit frequency; Δg addressability | **computed** | UKS B3LYP, Koseki SOC, CPKS | — | SOMF(1X) or CASSCF g (ORCA) for heavy-atom or metal radicals |
+| g tensor | qubit frequency; Δg addressability | **computed** | UKS B3LYP, Koseki SOC, CPKS | one g tensor for the whole triplet, so Δg between the two centres is taken as 0; two tilted but identical centres do differ in g along the field (the encoding check handles this when each centre's tensor is given). Site g: compute each half with the other radical reduced (e.g. N–O• → N–OH), or measure by multifrequency EPR | SOMF(1X) or CASSCF g (ORCA) for heavy-atom or metal radicals |
 | zero-field splitting D | resolves the two triplet lines | **approximate** | distributed point dipoles over the spin density | one benchmark (biverdazyl, ×1.28 planar); ±30 % used | full McWeeny-Mizuno spin-spin D with density fitting (needs a DF implementation); CASSCF for metals |
 | hyperfine tensors | linewidth; encoding; T2 bath | **computed** | UKS B3LYP Fermi contact + spin dipolar | lower bound on the size of A (6-31G(d,p)) | EPR-II/EPR-III or IGLO basis; PSO/SOC correction for heavy atoms |
 | 14N / strongly coupled nuclei | clean two-level qubit line | **computed** | CCE with full hyperfine + DFT quadrupole (ESEEM step) | triplet lines involve m_S = 0, where nuclei feel no hyperfine field: expect deep ESEEM from nuclei whose coupling A greatly exceeds their Larmor frequency | EPR/ENDOR-quality hyperfine and quadrupole (larger basis); explicit electron-nuclear gate design |
@@ -27,7 +27,7 @@ g2 = 2.006   (computed: triplet g; site-resolved g not computed, Δg = 0 assumed
 J = 9.473 [2.368, 10.42] cm-1  (computed: results/screen/1c_UM06/exchange.json)
 D = -0.5448 [-0.7083, -0.3814] GHz  (computed: results/screen/1c_UM06/zfs.json)
 E = 0.03516 [0, 0.04571] GHz  (computed: results/screen/1c_UM06/zfs.json)
-A_max = 27.27 [27.27, 34.08] MHz  (computed: results/screen/1c_UM06/hyperfine.json (1H, 14N; 13C at 1.1 % ignored))
+A_max = 54.53 [54.53, 68.16] MHz  (computed: results/screen/1c_UM06/hyperfine.json (1H, 14N; 13C at 1.1 % ignored; twice the triplet value = coupling to one radical))
 T2 = 4324 [2595, 6486] ns  (computed: results/screen/1c_UM06/t2_H.json)
 eseem_depth = 0.998 [0.9945, 1]   (computed: results/screen/1c_UM06/eseem.json (X band, mean over orientations))
 B = 0.34 T  (condition: operating field)
@@ -73,12 +73,12 @@ Derived from the computed parameters above; error bars from our benchmarks. Wher
 
 | Band | ν (GHz) | Field at g_iso (mT) | g-anisotropy spread (MHz) | Hyperfine extent (MHz) | Fine-structure extent 2|D| (MHz) | Total width (MHz) | Thermal polarisation at 4 K |
 |---|---|---|---|---|---|---|---|
-| X | 9.5 | 338.4 | 18 | 99 | 1090 | 1206 | 0.057 |
-| Q | 34 | 1211.0 | 63 | 99 | 1090 | 1251 | 0.201 |
-| W | 94 | 3348.1 | 174 | 99 | 1090 | 1362 | 0.511 |
+| X | 9.5 | 338.4 | 18 | 197 | 1090 | 1304 | 0.057 |
+| Q | 34 | 1211.0 | 63 | 197 | 1090 | 1350 | 0.201 |
+| W | 94 | 3348.1 | 174 | 197 | 1090 | 1461 | 0.511 |
 
 - A 16 ns π pulse excites roughly 62 MHz: about 5 % of the X-band spectrum.
-- g anisotropy resolves from the hyperfine when the g spread exceeds the hyperfine extent: X no, Q no, W yes.
+- g anisotropy resolves from the hyperfine when the g spread exceeds the hyperfine extent: X no, Q no, W no.
 - Nuclear Larmor frequencies at X band (ESEEM/ENDOR positions): 14N 1.0 MHz, 1H 14.4 MHz.
 
 ### Spin state

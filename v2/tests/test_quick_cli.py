@@ -121,3 +121,22 @@ def test_website_bundle(tmp_path):
            f"import msq.quick; assert 'run' in msq.quick.__file__; print(json.dumps(evaluate({TEMPO!r})))"
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert json.loads(r.stdout)["qubit_GHz"] == pytest.approx(evaluate(TEMPO)["qubit_GHz"]), r.stderr
+
+
+def test_unreliable_J_is_not_used(tmp_path):
+    from msq.pipeline import Pipeline
+    p = Pipeline(_spec(), outdir=tmp_path, log_fn=lambda m: None)
+    p._save("exchange", dict(J_cm=14684.0, notes=["BS energy 67.4 mEh ABOVE the triplet: J unreliable"]))
+    assert p.usable_exchange() is None
+    p._save("exchange", dict(J_cm=9.5, notes=["density fitting"]))
+    assert p.usable_exchange()["J_cm"] == 9.5
+
+
+def test_biradical_hyperfine_is_per_radical(tmp_path):
+    """Two nitroxides of 84 MHz each appear as 42 MHz in the S = 1 tensor; the encoding needs 84."""
+    from msq.pipeline import Pipeline
+    xyz = "N 0 0 0\nO 0 0 1.28\nN 0 0 12\nO 0 0 13.28\n"
+    p = Pipeline(_spec(xyz, 3), outdir=tmp_path, log_fn=lambda m: None)
+    p._save("hyperfine", dict(nuclei=[dict(element="N", isotope="14N", atom=i, A_max_abs=42.0) for i in (0, 2)]))
+    assert p.kind() == "biradical"
+    assert p.parameters()["A_max"].value == pytest.approx(84.0)

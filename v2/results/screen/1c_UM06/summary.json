@@ -1,0 +1,200 @@
+{
+ "name": "1c_UM06",
+ "smiles": "",
+ "kind": "biradical",
+ "multiplicity": 3,
+ "conditions": {
+  "B_T": 0.34,
+  "T_K": 4.0,
+  "t_pi_ns": 16.0,
+  "solvent": "H"
+ },
+ "parameters": {
+  "g1": {
+   "value": 2.0059696609632804,
+   "lo": 2.0037168756162327,
+   "hi": 2.0086283128952753,
+   "unit": "",
+   "kind": "computed",
+   "source": "computed: results/screen/1c_UM06/g.json (orientation spread of principal values + benchmark error)"
+  },
+  "g2": {
+   "value": 2.0059696609632804,
+   "lo": 2.0059696609632804,
+   "hi": 2.0059696609632804,
+   "unit": "",
+   "kind": "computed",
+   "source": "computed: triplet g; site-resolved g not computed, \u0394g = 0 assumed"
+  },
+  "J": {
+   "value": 9.47284091803254,
+   "lo": 2.368210229508135,
+   "hi": 10.420125009835795,
+   "unit": "cm-1",
+   "kind": "computed",
+   "source": "computed: results/screen/1c_UM06/exchange.json"
+  },
+  "D": {
+   "value": -0.544849125652154,
+   "lo": -0.7083038633478003,
+   "hi": -0.3813943879565078,
+   "unit": "GHz",
+   "kind": "computed",
+   "source": "computed: results/screen/1c_UM06/zfs.json"
+  },
+  "E": {
+   "value": 0.035161837289525766,
+   "lo": 0.0,
+   "hi": 0.0457103884763835,
+   "unit": "GHz",
+   "kind": "computed",
+   "source": "computed: results/screen/1c_UM06/zfs.json"
+  },
+  "A_max": {
+   "value": 54.53161859356045,
+   "lo": 54.53161859356045,
+   "hi": 68.16452324195056,
+   "unit": "MHz",
+   "kind": "computed",
+   "source": "computed: results/screen/1c_UM06/hyperfine.json (1H, 14N; 13C at 1.1 % ignored; twice the triplet value = coupling to one radical)"
+  },
+  "T2": {
+   "value": 4324.2552219076515,
+   "lo": 2594.553133144591,
+   "hi": 6486.382832861477,
+   "unit": "ns",
+   "kind": "computed",
+   "source": "computed: results/screen/1c_UM06/t2_H.json"
+  },
+  "eseem_depth": {
+   "value": 0.9980449169925346,
+   "lo": 0.9945082069033276,
+   "hi": 0.9999538939537407,
+   "unit": "",
+   "kind": "computed",
+   "source": "computed: results/screen/1c_UM06/eseem.json (X band, mean over orientations)"
+  },
+  "B": {
+   "value": 0.34,
+   "lo": 0.34,
+   "hi": 0.34,
+   "unit": "T",
+   "kind": "condition",
+   "source": "condition: operating field"
+  },
+  "T": {
+   "value": 4.0,
+   "lo": 4.0,
+   "hi": 4.0,
+   "unit": "K",
+   "kind": "condition",
+   "source": "condition: operating temperature"
+  },
+  "B1": {
+   "value": 0.002230155515855292,
+   "lo": 0.002230155515855292,
+   "hi": 0.002230155515855292,
+   "unit": "T",
+   "kind": "condition",
+   "source": "condition: 16 ns free-spin pi pulse"
+  },
+  "f_min": {
+   "value": 1.0,
+   "lo": 1.0,
+   "hi": 1.0,
+   "unit": "",
+   "kind": "threshold",
+   "source": "window 1-100 GHz (v1 report)"
+  },
+  "f_max": {
+   "value": 100.0,
+   "lo": 100.0,
+   "hi": 100.0,
+   "unit": "",
+   "kind": "threshold",
+   "source": "window 1-100 GHz"
+  },
+  "isolation_factor": {
+   "value": 10.0,
+   "lo": 10.0,
+   "hi": 10.0,
+   "unit": "",
+   "kind": "threshold",
+   "source": "line separation >= 10x Rabi frequency (heuristic)"
+  },
+  "polarisation_min": {
+   "value": 0.5,
+   "lo": 0.5,
+   "hi": 0.5,
+   "unit": "",
+   "kind": "threshold",
+   "source": "majority thermal polarisation (heuristic)"
+  },
+  "coherence_ratio_min": {
+   "value": 10000.0,
+   "lo": 10000.0,
+   "hi": 10000.0,
+   "unit": "",
+   "kind": "threshold",
+   "source": "DiVincenzo 2000: decoherence/gate time ~1e4"
+  },
+  "fidelity_min": {
+   "value": 0.999,
+   "lo": 0.999,
+   "hi": 0.999,
+   "unit": "",
+   "kind": "threshold",
+   "source": "single-qubit gate target (heuristic)"
+  }
+ },
+ "encodings": [
+  "triplet"
+ ],
+ "verdicts": [
+  {
+   "criterion": "Well-characterised qubit",
+   "observable": "qubit line frequency",
+   "lo": 8.832190512756966,
+   "hi": 9.170895679054578,
+   "unit": "GHz",
+   "threshold": "1\u2013100 GHz and isolated \u2265 10\u00d7 Rabi",
+   "verdict": "uncertain"
+  },
+  {
+   "criterion": "Initialisation",
+   "observable": "thermal polarisation of qubit pair at 4 K",
+   "lo": 0.05293525909846463,
+   "hi": 0.05496125522264204,
+   "unit": "",
+   "threshold": "\u2265 0.5",
+   "verdict": "fail"
+  },
+  {
+   "criterion": "Long decoherence time",
+   "observable": "T2 / t_pi",
+   "lo": 229.6173383325059,
+   "hi": 576.1200216355317,
+   "unit": "",
+   "threshold": "\u2265 10000",
+   "verdict": "fail"
+  },
+  {
+   "criterion": "Universal gates",
+   "observable": "pi-pulse F_avg; 2-qubit mechanism",
+   "lo": 0.998550677358629,
+   "hi": 0.9994217932779307,
+   "unit": "",
+   "threshold": "F \u2265 0.999; CZ available",
+   "verdict": "uncertain"
+  },
+  {
+   "criterion": "Qubit-specific measurement",
+   "observable": "single-molecule readout channel",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "threshold": "readout channel identified",
+   "verdict": "uncertain"
+  }
+ ]
+}

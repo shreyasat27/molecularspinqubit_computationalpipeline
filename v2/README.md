@@ -34,10 +34,10 @@ This is version 2 of the MAHE internship pipeline (Aug–Nov 2025), rebuilt with
 
 | Observable | Method | Accuracy on our benchmarks |
 |---|---|---|
-| Exchange J | BS-DFT B3LYP, Yamaguchi, stability-checked | biverdazyl −569 vs −380 cm⁻¹ (×1.5); weakly coupled bis(verdazyl)s −44.3 vs −14.9 and +36.0 vs +9.65 cm⁻¹ (×3–3.7), so interval ×0.25–1.1, sign right on all three; M06 reproduces the published 1(c) value to 2 %. M06-2X is no better than B3LYP: −580 (biverdazyl) and −43.5 cm⁻¹ (para, before the stability check) |
+| Exchange J | BS-DFT B3LYP, Yamaguchi, stability-checked | biverdazyl −569 vs −380 cm⁻¹ (×1.5); weakly coupled bis(verdazyl)s −44.3 vs −14.9 and +36.0 vs +9.65 cm⁻¹ (×3–3.7), so interval ×0.25–1.1, sign right on all three; below 0.0022 cm⁻¹ (66 MHz) only an upper limit, as for BTurea (−20.5 MHz measured); M06 reproduces the published 1(c) value to 2 %. M06-2X is no better than B3LYP: −580 (biverdazyl) and −43.5 cm⁻¹ (para, before the stability check) |
 | g tensor | B3LYP, Koseki one-electron SOC, CPKS | TEMPO: within 0.5 ppt on every component |
 | Hyperfine | B3LYP Fermi contact + spin dipolar | TEMPO ¹⁴N: about 14 % too small (lower bound) |
-| D (biradical) | distributed point dipoles over the DFT spin density | biverdazyl magnitude of D: 0.049 (planar), 0.043–0.034 (30–60° twist) vs 0.038 cm⁻¹ measured in solution |
+| D (biradical) | distributed point dipoles over the DFT spin density | biverdazyl magnitude of D: 0.049 (planar), 0.043–0.034 (30–60° twist) vs 0.038 cm⁻¹ measured in solution; BTurea: 48.3 vs 52.8 ± 2.9 MHz (spin–spin distance 11.8 vs 11.4 ± 0.2 Å) |
 | ¹⁴N ESEEM | CCE, full hyperfine + DFT quadrupole, no secular approximation | TEMPO: 0–40 % depth at X band (orientation-dependent); reported apart from T₂ |
 | T₂ | PyCCE CCE-2 nuclear-spin bath, random solvent | Prediction test against 3 published series (`scripts/ranking_test.py`, Fig. 10): order right within every series. Protonated glass ×0.6–1.5 (TEMPO, d18-TEMPO, PROXYL); deuterated glass ×0.85–3 (d18-TEMPO, plateau below 10 M ¹H); deuterated glass with protonated methyls ×0.15–0.6 (PROXYL: real deuteration gains far smaller than predicted) |
 
@@ -76,7 +76,7 @@ This is version 2 of the MAHE internship pipeline (Aug–Nov 2025), rebuilt with
 | `src/msq/decoherence/` | PyCCE wrapper and compatibility shim, solvent model, DFT hyperfine, T₁ toy model |
 | `src/msq/supplement.py`, `literature.py` | IJQC 2015 SI geometries and literature values with citations |
 | `scripts/` | BS-DFT, CCE, g-tensor and ZFS benchmarks, `run_bisverdazyl.py` (weak-J benchmark), `ranking_test.py` (T₂ predictions vs three published series), notebook builder |
-| `tests/` | 107 tests |
+| `tests/` | 113 tests |
 | `notebooks/01–06` | Units; spectrum and encoding of 1(c); dynamics and scorecard; J validation; T₂; scope, accuracy and the driver |
 | `results/`, `figures/` | Outputs of the scripts and notebooks |
 

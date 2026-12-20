@@ -60,7 +60,7 @@ def sheet(p) -> str:
     g_pr = g["principal"] if g else [units.G_E] * 3
     hf = p._cached("hyperfine")
     z = p._cached("zfs")
-    ex = p._cached("exchange")
+    ex = p.usable_exchange()
     T = p.cond.T_K
 
     # ---- where the line is, how wide, which band ------------------------------------------
@@ -71,8 +71,7 @@ def sheet(p) -> str:
         small = [2 * SPIN_I[r["isotope"]] * r["A_max_abs"] for r in hf["nuclei"]
                  if r["isotope"] in SPIN_I and r["A_max_abs"] <= 5.0]
         hyp = sum(big) + float(np.sqrt(np.sum(np.square(small))))
-        if k == "biradical":
-            hyp /= 2                                    # strong-exchange triplet: hyperfine halved
+        # for a biradical these are already the S = 1 couplings (half the one-radical values), summed over both
     zfs_w = 2 * abs(z["D_ghz"]) * 1e3 if (z and k == "biradical") else 0.0
     out += ["### Where the signal is", "",
             "| Band | ν (GHz) | Field at g_iso (mT) | g-anisotropy spread (MHz) | Hyperfine extent (MHz) | "

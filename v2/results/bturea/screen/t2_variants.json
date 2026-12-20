@@ -1,0 +1,30 @@
+{
+ "rows": [
+  {
+   "solvent": "H",
+   "mol_deuterated": false,
+   "T2_us": 3.5152345080096015,
+   "stretch": 2.6935574802136677
+  },
+  {
+   "solvent": "H",
+   "mol_deuterated": true,
+   "T2_us": 3.5941855352984153,
+   "stretch": 2.718161886706924
+  },
+  {
+   "solvent": "D",
+   "mol_deuterated": false,
+   "T2_us": 15.598906745156594,
+   "stretch": 2.0862310527421895
+  },
+  {
+   "solvent": "D",
+   "mol_deuterated": true,
+   "T2_us": 37.32090956608189,
+   "stretch": 2.7122294899421466
+  }
+ ],
+ "B_T": 0.34,
+ "base": "water_glycerol"
+}
