@@ -90,3 +90,9 @@ The plan, the list of v1 corrections, the notes on what the SI does and doesn't 
 
 | **RDKit**, **Riniker2015ETKDG**, **Wang2020ETKDGv3** | RDKit 2026.09.3 (rdkit.org); S. Riniker, G. A. Landrum, *J. Chem. Inf. Model.* **55**, 2562 (2015), doi:10.1021/acs.jcim.5b00654; S. Wang, J. Witek, G. A. Landrum, S. Riniker, *J. Chem. Inf. Model.* **60**, 2044 (2020), doi:10.1021/acs.jcim.0c00025. Checked on Crossref 17 Dec 2026 | SMILES → 3D conformers (`MoleculeSpec.from_smiles`) |
 | **Wang2016geomeTRIC** | L.-P. Wang, C. Song, *J. Chem. Phys.* **144**, 214108 (2016), doi:10.1063/1.4952956. Checked on Crossref 17 Dec 2026 | Geometry optimisation (`Pipeline.opt`) |
+
+## Added 18 Dec 2026: BTurea, the measured biradical test case
+
+| Key | Reference | Use |
+|---|---|---|
+| **Hu2008** | K.-N. Hu, C. Song, H.-h. Yu, T. M. Swager, R. G. Griffin, *J. Chem. Phys.* **128**, 052302 (2008). doi:10.1063/1.2816783 (Crossref-checked). Read in the copy hosted by the Swager group (web.mit.edu/tswager/.../229-biradicalDNP-linshape.pdf), kept locally in `sources/papers/` (not redistributed) | BTurea = N,N′-bis(TEMPO-4-yl)urea, C19H36N4O3, 62 atoms. Eq. 2: H = … + D(3S1zS2z − S1·S2) − 2J S1·S2, i.e. our convention. Table I: R = 11.4 ± 0.2 Å; g/A relative Euler angles 128°, 29°, 120°; dipole orientation 85°, 175° (±10°); **J = −7.3 ± 0.5 G** (= −20.5 ± 1.4 MHz at 2.807 MHz/G, footnote c; antiferromagnetic); Γ = 2.5 G. Table II: **d = 35.2 ± 1.9 MHz** with d = 52 160/R³ (MHz, Å). For a pair, D(3S1zS2z − S1·S2) = (D/2)(3Sz² − S²), so the triplet ZFS is D_T = 1.5 d ≈ 52.8 MHz. Solution spectrum (Fig. 4): \|J\| = 7.7 G. Powder spectra: ¹⁵N,²H-labelled biradicals, 0.5 mM in d6-DMSO/D2O 60:40 w/w, 9 GHz at 77 K and 140 GHz at 20 K. g and A were fixed at TEMPO values (¹⁵N: Azz 51.39 G), not fitted, so they do not test our g/A. No Tm or T1. |

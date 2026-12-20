@@ -29,6 +29,7 @@ Steps (each cached as JSON in the output folder):
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,7 +40,18 @@ from . import accuracy, units
 from .applicability import Profile, assess, kind, report
 from .params import Parameter, ParameterSet
 
-ROOT = Path(__file__).resolve().parents[2]
+
+
+def results_dir() -> Path:
+    """Where results go unless `outdir` is given: $MSQ_RESULTS, or results/screen in the current folder."""
+    return Path(os.environ.get("MSQ_RESULTS") or Path.cwd() / "results/screen")
+
+
+def _short(path: Path) -> Path:
+    path, here = Path(path).resolve(), Path.cwd().resolve()
+    return path.relative_to(here) if path.is_relative_to(here) else path
+
+
 AUX = "def2-universal-jkfit"
 # Magnetic isotopes with natural abundance >= 80 % (IUPAC 2013 isotopic compositions, Meija et al.,
 # Pure Appl. Chem. 88, 293 (2016)): 1H 99.99 %, 14N 99.6 %, 19F 100 %, 31P 100 %, 11B 80 %.
@@ -165,17 +177,53 @@ class Pipeline:
     basis: str = "6-31g(d,p)"
     max_memory: int = 3000
     log_fn: object = print
+    bs_stability: bool = True    # False: skip the (slow) stability check of the broken-symmetry solution
     level: str = "full"          # "full" | "screen" (skips g and ESEEM: faster, g set to the free-electron value)
 
     def __post_init__(self):
-        self.outdir = Path(self.outdir or ROOT / "results/screen" / self.spec.name)
+        self.outdir = Path(self.outdir or results_dir() / self.spec.name)
         self.outdir.mkdir(parents=True, exist_ok=True)
+        self._check_same_molecule()
         opt = self.outdir / "opt.xyz"
         if opt.exists():                      # continue from a finished DFT optimisation
             lines = opt.read_text().splitlines()[2:]
             self.spec.xyz = np.array([[float(v) for v in l.split()[1:4]] for l in lines])
-            self.spec.geometry_source = f"{opt.relative_to(ROOT) if opt.is_relative_to(ROOT) else opt} (DFT-optimised)"
+            self.spec.geometry_source = f"{_short(opt)} (DFT-optimised)"
             self.spec.needs_opt = False
+
+    def _check_same_molecule(self):
+        """Steps are cached by folder, so refuse a folder that holds another molecule's results."""
+        s = self.spec
+        new = dict(name=s.name, smiles=s.smiles, symbols=list(s.symbols), multiplicity=s.multiplicity, charge=s.charge,
+                   basis=self.basis, core_sites=s.core_sites, xyz=np.round(s.xyz, 6).tolist())
+        f = self.outdir / "inputs.json"
+        started = any((self.outdir / n).exists() for n in ("opt.xyz", "hs.chk", "scf.json"))
+        why = []
+        if started and f.exists():
+            old = json.loads(f.read_text())
+            why = [k for k in ("symbols", "multiplicity", "charge", "basis", "core_sites") if old[k] != new[k]]
+            if old["smiles"] or new["smiles"]:          # built 3D coordinates may differ between RDKit versions
+                why += ["SMILES"] if old["smiles"] != new["smiles"] else []
+            elif not why and np.abs(np.array(old["xyz"]) - s.xyz).max() > 1e-3:
+                why.append("geometry")
+        elif started and (c := self._cached("scf")) and len(c["spin_pop"]) != len(s.symbols):
+            why = ["symbols"]                            # folder from before inputs.json existed
+        if why:
+            raise ValueError(f"{_short(self.outdir)} already holds results for a different input (changed: "
+                             f"{', '.join(why)}). Use another name, or delete that folder to start again.")
+        if not (started and f.exists()):
+            f.write_text(json.dumps(new))
+
+    def _cached_at_field(self, name):
+        """Cached T2 result, unless it was computed at another field."""
+        c = self._cached(name)
+        if c is None or c.get("B_T") == self.cond.B_T:
+            return c
+        if c.get("B_T") is None:
+            self.log(f"{name}: cached result does not record its field; using it as if B = {self.cond.B_T:g} T")
+            return c
+        self.log(f"{name}: cached result is for B = {c['B_T']:g} T, recomputing at {self.cond.B_T:g} T")
+        return None
 
     # ---- helpers -------------------------------------------------------------
     def log(self, msg):
@@ -189,7 +237,9 @@ class Pipeline:
         return json.loads(f.read_text()) if f.exists() else None
 
     def _save(self, name, data):
-        (self.outdir / f"{name}.json").write_text(json.dumps(data, indent=1, default=float))
+        tmp = self.outdir / f".{name}.tmp"                # write, then rename: a killed run leaves no half file
+        tmp.write_text(json.dumps(data, indent=1, default=float))
+        tmp.replace(self.outdir / f"{name}.json")
         return data
 
     @property
@@ -312,9 +362,11 @@ class Pipeline:
         if len(cen) != 2:
             raise RuntimeError(f"exchange needs two radical centres, found {len(cen)}: pass core_sites")
         r = run_bs(self.spec.atom(), "B3LYP", system=self.spec.name, basis=self.basis, cart=True, density_fit=True,
-                   auxbasis=AUX, sites={"A": cen[0], "B": cen[1]}, max_memory=self.max_memory, stability=True,
-                   log=self.log)
+                   auxbasis=AUX, sites={"A": cen[0], "B": cen[1]}, max_memory=self.max_memory, stability=self.bs_stability,
+                   chkfile=str(self.outdir / "exchange"), restart=True, log=self.log)
         d = json.loads(r.to_json())
+        if not self.bs_stability:
+            d.setdefault("notes", []).append("BS stability check skipped")
         self.log(f"exchange: J = {r.J_cm:.3f} cm-1; notes {r.notes}")
         return self._save("exchange", d)
 
@@ -360,7 +412,7 @@ class Pipeline:
         solvent = solvent or self.cond.solvent
         skey, fH = solv.parse(solvent)
         key = f"t2_{solvent}" + ("_molD" if mol_deuterated else "")
-        if (c := self._cached(key)) is not None:
+        if (c := self._cached_at_field(key)) is not None:
             return c
         from scipy.spatial import cKDTree
         from scipy.spatial.transform import Rotation
@@ -419,7 +471,7 @@ class Pipeline:
         t = np.linspace(0, tmax, 61)
         L, nbath = echo(t, orient, seeds if skey is not None else seeds[:1])
         T2, n = _fit(t, L)
-        out = dict(solvent=solvent, mol_deuterated=mol_deuterated, T2_us=T2, stretch=n, t_us=t.tolist(),
+        out = dict(solvent=solvent, mol_deuterated=mol_deuterated, B_T=self.cond.B_T, T2_us=T2, stretch=n, t_us=t.tolist(),
                    L=L.tolist(), n_bath=nbath, r_excl=r_excl, r_bath=r_bath, seconds=time.time() - t0, S=S,
                    molecule_nuclei=sorted(set(iso_m)),
                    method="PyCCE 1.1.1 CCE-2, secular hyperfine, 3 orientations, random glass: "
@@ -431,12 +483,12 @@ class Pipeline:
 
     def t2_variants(self):
         """T2 with molecule and solvent protonated / deuterated: which deuteration is worth making."""
-        if (c := self._cached("t2_variants")) is not None:
-            return c
         from . import solvents as solv
         skey, _ = solv.parse(self.cond.solvent)
+        if (c := self._cached_at_field("t2_variants")) is not None and c.get("base", skey) == skey:
+            return c
         if skey is None:
-            return self._save("t2_variants", dict(rows=[], note="no solvent"))
+            return self._save("t2_variants", dict(rows=[], note="no solvent", B_T=self.cond.B_T, base=None))
         base = {"water_glycerol": ("H", "D")}.get(skey, (skey, skey + "-d"))
         has_H = "H" in self.spec.symbols
         rows = []
@@ -444,7 +496,7 @@ class Pipeline:
             for md in ((False, True) if has_H else (False,)):
                 r = self.t2(sv, mol_deuterated=md)
                 rows.append(dict(solvent=sv, mol_deuterated=md, T2_us=r["T2_us"], stretch=r["stretch"]))
-        return self._save("t2_variants", dict(rows=rows))
+        return self._save("t2_variants", dict(rows=rows, B_T=self.cond.B_T, base=skey))
 
     def eseem(self, bands=((0.34, "X"), (1.2, "Q"))):
         """Coherent 14N modulation of the echo (full hyperfine + DFT quadrupole, no secular approximation).
@@ -492,7 +544,7 @@ class Pipeline:
     def parameters(self) -> ParameterSet:
         ps = ParameterSet(self.spec.name)
         k = self.kind()
-        out = self.outdir.relative_to(ROOT) if self.outdir.is_relative_to(ROOT) else self.outdir
+        out = _short(self.outdir)
         g = self._cached("g")
         if g:
             acc = accuracy.get("g/Koseki-B3LYP")
@@ -509,7 +561,7 @@ class Pipeline:
         if k == "biradical":
             ex = self._cached("exchange")
             if ex:
-                ps.add(accuracy.get("J/BS-B3LYP").parameter("J", ex["J_cm"], "cm-1", f"{out}/exchange.json"))
+                ps.add(accuracy.j_parameter(ex["J_cm"], f"{out}/exchange.json"))
             z = self._cached("zfs")
             if z:
                 acc = accuracy.get("D/point-dipole")
@@ -549,6 +601,7 @@ class Pipeline:
         ps = self.parameters()
         p = self.profile()
         k = kind(p)
+        res = None
         parts = [f"# Screening report: {self.spec.name}", "",
                  f"Conditions: B = {self.cond.B_T} T, T = {self.cond.T_K} K, "
                  f"{self.cond.t_pi_ns:g} ns pi pulse, solvent '{self.cond.solvent}'.", "",
@@ -580,6 +633,14 @@ class Pipeline:
         parts += ["", "## Method accuracy used for the intervals", "", accuracy.table()]
         txt = "\n".join(parts) + "\n"
         (self.outdir / "report.md").write_text(txt)
+        self._save("summary", dict(
+            name=self.spec.name, smiles=self.spec.smiles, kind=k, multiplicity=self.spec.multiplicity,
+            conditions=dict(B_T=self.cond.B_T, T_K=self.cond.T_K, t_pi_ns=self.cond.t_pi_ns, solvent=self.cond.solvent),
+            parameters={q.name: dict(value=q.value, lo=q.interval[0], hi=q.interval[1], unit=q.unit, kind=q.kind,
+                                     source=q.source) for q in ps.params.values()},
+            encodings=res["encodings"] if res else [],
+            verdicts=[dict(criterion=v.criterion, observable=v.observable, lo=v.lo, hi=v.hi, unit=v.unit,
+                           threshold=v.threshold, verdict=v.verdict) for v in res["verdicts"]] if res else []))
         self.log(f"report written: {self.outdir / 'report.md'}")
         return txt
 

@@ -1,0 +1,18 @@
+{
+  "system": "bisverdazyl para",
+  "xc": "M06-2X",
+  "basis": "6-31g(d,p)",
+  "cart": true,
+  "grid_level": 4,
+  "auxbasis": "def2-universal-jkfit",
+  "geometry": "X-ray",
+  "E_hs": -1445.4329616165464,
+  "s2_hs": 2.050401017116087,
+  "E_bs": -1445.4331587258198,
+  "s2_bs": 1.0560879190443302,
+  "J_cm": -43.5079103277312,
+  "J_expt_cm": -14.9,
+  "J_B3LYP_cm": -44.25,
+  "status": "PRE-STABILITY: HS and BS SCF converged; BS stability check stopped by choice on 19 Dec 2026 after ~7 h CPU. Stability following can only lower E_BS, i.e. make J more negative.",
+  "source": "results/bisverdazyl/para_M06-2X.{hs,bs}.chk"
+}

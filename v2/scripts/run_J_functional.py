@@ -32,7 +32,7 @@ def biverdazyl(xc, grid):
     rings = {"ringA": [i for i in range(len(sym)) if i not in side and sym[i] in "NO"],
              "ringB": [i for i in side if sym[i] in "NO"]}
     r = run_bs(rb.atom_str(sym, xyz), xc, system=f"biverdazyl twist 0 {xc}", basis="6-31g(d,p)", cart=True,
-               density_fit=True, auxbasis="def2-universal-jkfit", sites=rings, max_memory=3000, stability=True,
+               density_fit=True, auxbasis="def2-universal-jkfit", sites=rings, max_memory=3000, stability=True, restart=True,
                grid_level=grid, chkfile=str(rb.OUT / f"twist0_{xc}"), log=rb.log)
     d = json.loads(r.to_json()); d.update(twist_deg=0, J_expt_cm=-380.0, geometry="UB3LYP triplet, planar")
     f.write_text(json.dumps(d, indent=2))

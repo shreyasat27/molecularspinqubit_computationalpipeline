@@ -174,6 +174,11 @@ def assess(p: Profile) -> dict:
                   measure="frozen-solution cw EPR at X and Q band, simulated (e.g. EasySpin); high-field EPR for small Δg")
         if second:
             c.notes.append("second-row atoms: Koseki charges untested here; error bar doubled")
+        if k == "biradical":
+            c.notes.append("one g tensor for the whole triplet, so Δg between the two centres is taken as 0; two "
+                           "tilted but identical centres do differ in g along the field (the encoding check handles "
+                           "this when each centre's tensor is given). Site g: compute each half with the other "
+                           "radical reduced (e.g. N–O• → N–OH), or measure by multifrequency EPR")
         checks.append(c)
     else:
         checks.append(Check("g tensor", "qubit frequency", "not_computed", "—", None,

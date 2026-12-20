@@ -29,3 +29,6 @@
 2026-12-16 21:03:52  twist 60: J = -178.2 cm-1 (expt -380)
 2026-12-16 21:03:52  all done
 2026-12-18 10:32:00  [biverdazyl twist 0 M06-2X M06-2X] HS E = -900.06932541  <S2> = 2.0423  conv=True  340s
+2026-12-18 11:42:28  [biverdazyl twist 0 M06-2X M06-2X] BS E = -900.07194102  <S2> = 1.0516  conv=True  4228s
+2026-12-18 11:42:28  [biverdazyl twist 0 M06-2X M06-2X] J = -579.457 cm-1  (2J = -34743.4 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-18 11:42:28  biverdazyl M06-2X: J = -579.5 cm-1 (expt -380)

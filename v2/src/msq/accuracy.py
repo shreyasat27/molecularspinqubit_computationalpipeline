@@ -90,6 +90,23 @@ _reg("J/BS-B3LYP", MethodAccuracy(
           "and roughly x0.3 as the central estimate. The 1(c) geometry spread (B3LYP: 4.9 vs 9.5 cm-1 at two published "
           "geometries) is a separate, geometry error; it enters through the geometry choice."))
 
+# Smallest |J| that broken-symmetry DFT resolves here: the HS-BS energy difference must exceed ten
+# times the SCF energy convergence threshold (1e-9 Eh), i.e. 1e-8 Eh.  Below that the pipeline reports
+# only an upper bound on |J|, with unknown sign.  (Set from the convergence threshold, not yet from a
+# repeated-run noise test.)
+J_FLOOR_EH = 1e-8
+J_FLOOR_CM = J_FLOOR_EH * 219474.6313632
+
+
+def j_parameter(J_cm: float, source: str) -> Parameter:
+    """Computed J as a scorecard parameter: benchmark interval, or +-floor when |J| is unresolvable."""
+    if abs(J_cm) < J_FLOOR_CM:
+        return Parameter("J", J_cm, "cm-1", f"computed: {source}", kind="computed", lo=-J_FLOOR_CM,
+                         hi=J_FLOOR_CM, note=f"|J| below the BS-DFT resolution ({J_FLOOR_CM:.4f} cm-1): "
+                                             "upper bound only, sign unknown")
+    return get("J/BS-B3LYP").parameter("J", J_cm, "cm-1", source)
+
+
 _reg("J/BS-M06", MethodAccuracy(
     observable="exchange J", method="BS-DFT M06/6-31G(d,p), Yamaguchi",
     model="factor", lo=0.9, hi=1.1,

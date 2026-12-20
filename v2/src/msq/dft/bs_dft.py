@@ -107,11 +107,29 @@ def bs_guess_from_hs(mf_hs, mol_bs):
     return np.array([ca @ ca.T, cb @ cb.T]), loc
 
 
+def _dm_from_chk(path: str, mol, mf, log=print):
+    """Density matrix from a PySCF checkpoint, or None if absent or for a different molecule/basis."""
+    from pathlib import Path
+    from pyscf import lib
+    if not Path(path).exists():
+        return None
+    try:
+        m = lib.chkfile.load_mol(path)
+        d = lib.chkfile.load(path, "scf")
+    except Exception as e:  # noqa: BLE001
+        log(f"restart: cannot read {path} ({e}); starting fresh"); return None
+    if (m.natm != mol.natm or m.nao != mol.nao or m.spin != mol.spin
+            or np.abs(m.atom_coords() - mol.atom_coords()).max() > 1e-6):
+        log(f"restart: {path} is for a different molecule/basis/spin; starting fresh"); return None
+    log(f"restart: initial density from {Path(path).name}")
+    return mf.make_rdm1(d["mo_coeff"], d["mo_occ"])
+
+
 def run_bs(atom: str, xc: str, system: str = "", basis: str = "6-31g(d,p)", cart: bool = True,
            density_fit: bool = True, grid_level: int = 3, conv_tol: float = 1e-9, max_cycle: int = 200,
            sites: dict[str, list[int]] | None = None, verbose: int = 0, max_memory: int = 4000,
            chkfile: str | None = None, auxbasis: str | None = None, stability: bool = False,
-           log=print) -> BSResult:
+           restart: bool = False, log=print) -> BSResult:
     xc_p = GAUSSIAN_XC.get(xc.lower(), xc.lower())
 
     # high-spin triplet
@@ -120,7 +138,8 @@ def run_bs(atom: str, xc: str, system: str = "", basis: str = "6-31g(d,p)", cart
     if chkfile:
         mf.chkfile = chkfile + ".hs.chk"
     t0 = time.time()
-    e_hs = mf.kernel()
+    dm_hs = _dm_from_chk(chkfile + ".hs.chk", mol_hs, mf, log) if (restart and chkfile) else None
+    e_hs = mf.kernel(dm0=dm_hs) if dm_hs is not None else mf.kernel()
     if not mf.converged:   # second-order fallback
         mf = mf.newton(); e_hs = mf.kernel(mf.mo_coeff, mf.mo_occ)
     hs = SCFResult("HS", 2, float(e_hs), float(mf.spin_square()[0]), bool(mf.converged),
@@ -131,6 +150,10 @@ def run_bs(atom: str, xc: str, system: str = "", basis: str = "6-31g(d,p)", cart
     mol_bs = build_mol(atom, basis, cart, spin=0, verbose=verbose, max_memory=max_memory)
     dm0, _ = bs_guess_from_hs(mf, mol_bs)
     mfb = _uks(mol_bs, xc_p, density_fit, grid_level, conv_tol, max_cycle, auxbasis)
+    if restart and chkfile:   # resume from the last saved BS iterate (kept only if it is a BS state)
+        dm_bs = _dm_from_chk(chkfile + ".bs.chk", mol_bs, mfb, log)
+        if dm_bs is not None:
+            dm0 = dm_bs
     if chkfile:
         mfb.chkfile = chkfile + ".bs.chk"
     t0 = time.time()
@@ -143,8 +166,11 @@ def run_bs(atom: str, xc: str, system: str = "", basis: str = "6-31g(d,p)", cart
             if stable:
                 break
             dm_new = mfb.make_rdm1(mo_new, mfb.mo_occ)
-            e_bs = mfb.kernel(dm0=dm_new)
+            e_old, e_bs = e_bs, mfb.kernel(dm0=dm_new)
             log(f"[{system} {xc}] BS instability followed: E = {e_bs:.8f}")
+            if e_old - e_bs < 10 * conv_tol:   # flat mode (e.g. spin rotation of uncoupled radicals)
+                log(f"[{system} {xc}] following it gained {e_old - e_bs:.1e} Eh (< 10x SCF tolerance): stopping")
+                break
     bs = SCFResult("BS", 0, float(e_bs), float(mfb.spin_square()[0]), bool(mfb.converged),
                    int(getattr(mfb, "cycles", -1)), time.time() - t0, _site_spins(mol_bs, mfb, sites))
     log(f"[{system} {xc}] BS E = {e_bs:.8f}  <S2> = {bs.s2:.4f}  conv={bs.converged}  {bs.seconds:.0f}s")

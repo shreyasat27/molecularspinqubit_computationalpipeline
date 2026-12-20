@@ -13,12 +13,12 @@ Two-level model (rotating frame, RWA):
 from __future__ import annotations
 
 import numpy as np
-import qutip
 
 TWO_PI = 2 * np.pi
 
 
 def _ops():
+    import qutip
     g, e = qutip.basis(2, 0), qutip.basis(2, 1)
     return g, e, g * e.dag(), e * e.dag() - g * g.dag()
 
@@ -44,6 +44,7 @@ def H_rotating(f_rabi_ghz: float, detuning_ghz: float = 0.0):
 
 def rabi(f_rabi_ghz: float, t_ns, T1_ns=None, T2_ns=None, detuning_ghz: float = 0.0) -> np.ndarray:
     """Excited-state population vs time, starting in |g>."""
+    import qutip
     g, e, sm, sz = _ops()
     res = qutip.mesolve(H_rotating(f_rabi_ghz, detuning_ghz), g * g.dag(), np.asarray(t_ns, float),
                         collapse_ops(T1_ns, T2_ns), e_ops=[e * e.dag()])
@@ -52,21 +53,54 @@ def rabi(f_rabi_ghz: float, t_ns, T1_ns=None, T2_ns=None, detuning_ghz: float = 
 
 def average_gate_fidelity(S, U) -> float:
     """F_avg of a superoperator S (or unitary) w.r.t. target unitary U."""
+    import qutip
     d = U.shape[0]
     S = S if S.issuper else qutip.to_super(S)
     F_pro = (qutip.to_super(U).dag() * S).tr().real / d**2
     return (d * F_pro + 1) / (d + 1)
 
 
+def _liouvillian(f_rabi_ghz, T1_ns=None, T2_ns=None, detuning_ghz=0.0) -> np.ndarray:
+    """Column-stacked 4x4 Lindblad generator of the two-level model above (numpy only, basis g, e)."""
+    sm = np.array([[0, 1], [0, 0]], complex)                 # |g><e|
+    sz = np.diag([-1.0, 1.0]).astype(complex)                # |e><e| - |g><g|
+    H = TWO_PI * (0.5 * detuning_ghz * sz + 0.5 * f_rabi_ghz * (sm + sm.conj().T))
+    one = np.eye(2)
+    L = -1j * (np.kron(one, H) - np.kron(H.T, one))
+    has_T1 = bool(T1_ns and np.isfinite(T1_ns))
+    ops = [np.sqrt(1.0 / T1_ns) * sm] if has_T1 else []
+    if T2_ns and np.isfinite(T2_ns):
+        gphi = 1.0 / T2_ns - (0.5 / T1_ns if has_T1 else 0.0)
+        if gphi < -1e-12:
+            raise ValueError("T2 > 2 T1 is unphysical")
+        if gphi > 0:
+            ops.append(np.sqrt(gphi / 2.0) * sz)
+    for c in ops:
+        cc = c.conj().T @ c
+        L += np.kron(c.conj(), c) - 0.5 * (np.kron(one, cc) + np.kron(cc.T, one))
+    return L
+
+
+def _expm(M: np.ndarray) -> np.ndarray:
+    """Matrix exponential by scaling and squaring with a Taylor series (small matrices)."""
+    n = max(0, int(np.ceil(np.log2(max(np.abs(M).sum(0).max(), 1e-300)))) + 3)
+    A = M / 2.0**n
+    out = term = np.eye(len(M), dtype=complex)
+    for k in range(1, 16):
+        term = term @ A / k
+        out = out + term
+    for _ in range(n):
+        out = out @ out
+    return out
+
+
 def pi_pulse(f_rabi_ghz: float, T1_ns=None, T2_ns=None, detuning_ghz: float = 0.0) -> dict:
     """Square pi pulse (X gate up to a global phase); returns duration and F_avg."""
     t_pi = 0.5 / f_rabi_ghz
-    H = H_rotating(f_rabi_ghz, detuning_ghz)
-    c = collapse_ops(T1_ns, T2_ns)
-    # time-independent generator: exact exponential instead of ODE integration
-    S = (qutip.liouvillian(H, c) * t_pi).expm()
-    U_target = (-1j * np.pi / 2 * qutip.sigmax()).expm()
-    return {"t_pi_ns": t_pi, "F_avg": average_gate_fidelity(S, U_target)}
+    S = _expm(_liouvillian(f_rabi_ghz, T1_ns, T2_ns, detuning_ghz) * t_pi)
+    U = -1j * np.array([[0, 1], [1, 0]], complex)            # exp(-i pi/2 sigma_x)
+    F_pro = np.trace(np.kron(U.conj(), U).conj().T @ S).real / 4
+    return {"t_pi_ns": t_pi, "F_avg": float((2 * F_pro + 1) / 3)}
 
 
 def cz_time_ns(J_ghz: float) -> float:
@@ -85,6 +119,7 @@ def lab_frame_populations(H0_ghz: np.ndarray, V_ghz_per_T: np.ndarray, B1_T: flo
     Returns populations (nt, dim) in the eigenbasis of H0.  Used to check leakage
     out of the encoded subspace; expensive for GHz drives over us timescales.
     """
+    import qutip
     w, v = np.linalg.eigh(H0_ghz)
     dims = dims or [[H0_ghz.shape[0]], [H0_ghz.shape[0]]]
     H0e = qutip.Qobj(np.diag(w), dims=dims)

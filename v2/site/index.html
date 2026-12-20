@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin qubit checker</title>
+<meta name="description" content="Enter what you know about an organic radical and see how it does as a spin qubit, where its EPR signal is, and what to measure next.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1522);--ink:light-dark(#10213a,#e8eef6);--soft:light-dark(#50607a,#a4b3c8);--line:light-dark(#cfd8e4,#2b3c53);--field:light-dark(#fff,#13212f);--panel:light-dark(#eef3fa,#12202f);--band:#0b2a5b;--hot:light-dark(#b5123f,#ff7d9c);--pass:light-dark(#0b6b3a,#5fd196);--fail:light-dark(#b5123f,#ff7d9c);--unc:light-dark(#7a5200,#f0be58);--curve:light-dark(#0b4fb3,#79b0ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:26px}h3{font-size:18px}
+p{margin:0;max-width:68ch}a{color:inherit}
+.band{padding:clamp(24px,3.6vw,48px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+header{background:var(--band);color:#fff}header p{margin-top:12px;font-size:18px;color:#d5e1f5}
+main .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+form{display:grid;gap:18px}fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}legend{font:700 18px "Red Hat Display",sans-serif;padding:0;margin-bottom:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 108px 92px;gap:8px;align-items:center}
+.row small{display:block;color:var(--soft);font-size:13.5px;line-height:1.35}
+.head{color:var(--soft);font-size:14px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);padding:0 10px;width:100%}
+button{cursor:pointer;width:auto;padding:0 18px;font-weight:600}
+button.go{background:var(--band);color:#fff;border-color:var(--band)}
+:root button.go{background:light-dark(#0b2a5b,#79b0ff);color:light-dark(#fff,#0b1522)}
+:is(a,input,select,button,label):focus-visible,input:focus-visible+span{outline:3px solid var(--curve);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{flex:1;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;min-height:0}
+.seg span{display:grid;place-items:center;min-height:44px;padding:4px 8px;text-align:center;font-weight:600;font-size:15px}
+.seg input:checked+span{background:light-dark(#0b2a5b,#79b0ff);color:light-dark(#fff,#0b1522)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#presetnote:empty{display:none}.msg{min-height:1.5em;color:var(--soft)}.msg.bad{color:var(--fail);font-weight:600}
+#out{display:grid;gap:28px}#out.old{opacity:.5}
+.crit{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.crit li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.v{font-weight:700}.pass{color:var(--pass)}.fail{color:var(--fail)}.uncertain{color:var(--unc)}
+.crit b{display:block}.crit p{color:var(--soft);font-size:15.5px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--soft);font-size:14px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+svg{display:block;width:100%;height:260px;touch-action:pan-y}svg text{fill:var(--soft);font-size:13px}
+ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
+.alt{background:var(--panel)}.alt .in{display:grid;gap:18px}
+pre{margin:0;overflow-x:auto;background:var(--band);color:#fff;padding:14px 16px;border-radius:6px;font-size:14.5px;line-height:1.6}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+.cmd{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:10px}
+footer{color:var(--soft)}[hidden]{display:none!important}
+@media(max-width:820px){main .in,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.row{grid-template-columns:minmax(0,1fr) 88px 74px}.crit li{grid-template-columns:minmax(0,1fr);gap:2px}.cmd{grid-template-columns:minmax(0,1fr)}th,td{padding:8px 5px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Is this radical a good spin qubit?</h1>
+<p>Enter the values you know. You get a verdict on each of the five DiVincenzo criteria, the field where the signal should appear, and what to measure next.</p>
+</div></header>
+
+<main class="band"><div class="in">
+<form id="form" novalidate>
+<label>Start from an example
+<select id="preset"></select></label>
+<p id="presetnote" class="msg"></p>
+<fieldset><legend>Molecule</legend>
+<div class="seg"><label><input type="radio" name="kind" value="one" id="k1" checked><span>One radical</span></label><label><input type="radio" name="kind" value="two" id="k2"><span>Two radicals</span></label></div>
+<div class="row head"><span>Leave blank what you don't know</span><span>Value</span><span>± error</span></div>
+<div id="mol" style="display:grid;gap:12px"></div>
+<div data-two style="display:grid;gap:12px">
+<label>Unit of J <select id="J_unit"><option value="cm-1">cm⁻¹</option><option>MHz</option><option>GHz</option><option>K</option></select></label>
+<label>Your J is defined by <select id="J_conv"><option value="-2J">H = −2J S₁·S₂ (used here)</option><option value="-J">H = −J S₁·S₂</option><option value="+J">H = +J S₁·S₂</option><option value="+2J">H = +2J S₁·S₂</option></select></label>
+</div></fieldset>
+<fieldset><legend>Experiment</legend><div id="exp" style="display:grid;gap:12px"></div></fieldset>
+<div class="acts"><button class="go" id="go">Check this molecule</button><button type="button" id="clear">Clear values</button></div>
+<p id="msg" class="msg" role="status" aria-live="polite"></p>
+</form>
+<section id="out" aria-label="Result"></section>
+</div></main>
+
+<section class="band alt"><div class="in">
+<h2>Don't have these values yet?</h2>
+<p>The full pipeline computes them from the structure: g, hyperfine, J, D and T2. That takes minutes to many hours, so it runs on your own computer, not on this page. Enter a name and a SMILES string to get the command.</p>
+<div class="cmd"><label>Name <input id="cname" value="tempo" autocomplete="off"></label><label>SMILES, with each radical oxygen written as [O] <input id="smi" value="CC1(C)CCCC(C)(C)N1[O]" autocomplete="off" spellcheck="false"></label></div>
+<div class="acts"><button type="button" id="copy">Copy command</button><span id="copied" class="msg" role="status"></span></div>
+<pre id="cmd"></pre>
+<p>New here? The <a href="https://github.com/shreyasat27/molecularspinqubit_computationalpipeline/blob/main/v2/HANDBOOK.md">handbook</a> covers installing it and reading the report.</p>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>What this page does</h2><p style="margin-top:12px">It runs the pipeline's own Python code in your browser, with your values. Nothing you enter is sent anywhere. Errors you give with ± are carried through: a criterion passes only if it passes at every end of every range, and is marked uncertain if the answer depends on where the true value lies.</p></div>
+<div><h2>What it can't tell you</h2><ul class="plain"><li>It covers organic radicals with one or two unpaired electrons, not metal complexes or three or more spins.</li><li>The verdict is only as good as the values you enter.</li><li>The targets are demanding ones for a working quantum computer, so most known radicals fail some of them.</li><li>Single-molecule readout and T1 are not predicted.</li></ul></div>
+</div></section>
+<footer class="band"><div class="in"><p>Shreya Satsangi, Chumuiria Debbarma and Suranjan Shil. <a href="https://github.com/shreyasat27/molecularspinqubit_computationalpipeline/tree/main/v2">Code, sources and benchmarks on GitHub</a>.</p></div></footer>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const $=s=>document.querySelector(s),D=JSON.parse($('#data').textContent);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=[['g','g value','Isotropic g; with two radicals, g of the first',1],['g2','g of the second radical','Blank means the same as the first',1,1],['A_MHz','Hyperfine, MHz','Largest principal value, usually that of ¹⁴N',1],['J','Exchange J','Sign matters: see the definition below',1,1],['D_MHz','Zero-field splitting D, MHz','',1,1],['R_A','or distance between spins, Å','Used only if D is blank',1,1],['E_MHz','Rhombic term E, MHz','Blank means 0',1,1],['T2_us','Coherence time T2, µs','From a Hahn echo',1],['T1_us','Relaxation time T1, µs','',1]];
+const X=[['B_T','Field, T','0.34 is X band'],['T_K','Temperature, K',''],['t_pi_ns','π pulse, ns','For a free electron spin']];
+const row=([k,l,h,pm,two])=>`<div class="row"${two?' data-two':''}><label for="${k}">${l}${h?`<small>${h}</small>`:''}</label><input id="${k}" inputmode="decimal" autocomplete="off">${pm?`<input id="${k}_pm" inputmode="decimal" autocomplete="off" aria-label="Error of ${l}">`:''}</div>`;
+$('#mol').innerHTML=F.map(row).join('');$('#exp').innerHTML=X.map(row).join('');
+const keys=[...F.flatMap(f=>[f[0],f[0]+'_pm']),...X.map(x=>x[0])];
+const two=()=>$('#k2').checked;
+const sync=()=>document.querySelectorAll('[data-two]').forEach(e=>e.hidden=!two());
+const read=()=>{const v={kind:two()?'two':'one',name:$('#preset').value===''?'Your molecule':D[$('#preset').value].values.name};for(const k of keys){const e=$('#'+k),t=e.value.trim().replace(',','.').replace(/^[−–]/,'-');if(t&&!e.closest('[data-two][hidden]'))v[k]=t}if(two()){v.J_unit=$('#J_unit').value;v.J_conv=$('#J_conv').value}return v};
+const fill=v=>{$(v.kind==='two'?'#k2':'#k1').checked=true;for(const k of keys)$('#'+k).value=v[k]??'';$('#J_unit').value=v.J_unit||'cm-1';$('#J_conv').value=v.J_conv||'-2J';sync()};
+$('#preset').innerHTML=D.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('')+'<option value="">Your own molecule</option>';
+const say=(t,bad)=>{$('#msg').textContent=t;$('#msg').classList.toggle('bad',!!bad)};
+const n=(x,d=3)=>Number(x.toPrecision(d)).toString().replace('-','−');
+const icon={pass:'✓',fail:'✕',uncertain:'?'};
+let last=null,seq=0;
+
+const show=({r,md})=>{last={r,md};const s=r.spin_state,list=(h,a)=>a.length?`<div><h3>${h}</h3><ul class="plain">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+const c={pass:0,fail:0,uncertain:0};r.verdicts.forEach(v=>c[v.verdict]++);
+$('#out').classList.remove('old');
+$('#out').innerHTML=`<div><h2>${esc(r.name)}: ${c.pass} passed, ${c.fail} failed, ${c.uncertain} uncertain</h2><p style="margin-top:8px">The qubit here is ${esc(r.encoding)}.</p>
+<ul class="crit">${r.verdicts.map(v=>`<li><span class="v ${v.verdict}">${icon[v.verdict]} ${v.verdict[0].toUpperCase()+v.verdict.slice(1)}</span><div><b>${esc(v.criterion)}</b><p>${esc(v.text)}</p></div></li>`).join('')}</ul></div>
+<div><h3>Where the signal should appear</h3><div class="scroll"><table><thead><tr><th>Band</th><th>GHz</th><th>Field, mT</th><th>Polarisation</th></tr></thead><tbody>${r.bands.map(b=>`<tr><td>${b.band}</td><td>${b.GHz}</td><td>${b.field_mT.toFixed(1)}</td><td>${n(100*b.polarisation,2)} %</td></tr>`).join('')}</tbody></table></div></div>
+<div><h3>Energy levels against field</h3><svg id="lev" role="img" aria-label="Energy of each spin level in gigahertz against magnetic field, with the operating field marked"></svg><p id="read" class="msg" style="font-size:14.5px"></p></div>
+${s?`<div><h3>Spin state</h3><p style="margin-top:8px">The singlet–triplet gap is ${n(s.gap_K)} K${s.ground==='degenerate'?'':`, with the ${s.ground} lowest`}. At ${n(r.conditions.T_K)} K about ${n(100*s.triplet_fraction)} % of the molecules are in the triplet${s.triplet_range[1]-s.triplet_range[0]>.005?` (${n(100*s.triplet_range[0])}–${n(100*s.triplet_range[1])} % over your error range)`:''}.</p></div>`:''}
+${r.max_concentration_uM?`<div><h3>Sample</h3><p style="margin-top:8px">Keep the spin concentration below about ${n(r.max_concentration_uM,2)} µM. Above that, instantaneous diffusion starts to shorten the echo decay.</p></div>`:''}
+${list('Watch out for',r.encoding_notes)}${list('Worth measuring next',r.next.map(x=>x.quantity+': '+x.how.replace(/\x60/g,'')))}${list('Assumed',r.assumed)}
+<div class="acts"><button type="button" id="dl">Download report</button></div>`;
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([last.md],{type:'text/markdown'}));a.download='qubit-check.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+draw();size.observe($('#lev'))};
+
+const draw=()=>{const g=$('#lev');if(!g||!last)return;const L=last.r.levels,W=g.clientWidth,H=260,l=52,b=40,t=10,rr=12;if(!W)return;
+const all=L.GHz.flat(),lo=Math.min(...all),hi=Math.max(...all),p=(hi-lo)*.06||1,x=v=>l+(W-l-rr)*v/L.field_T.at(-1),y=v=>t+(H-t-b)*(hi+p-v)/(hi-lo+2*p);
+const step=(m,k)=>{const r=m/k,e=10**Math.floor(Math.log10(r));return[1,2,5,10].map(q=>q*e).find(q=>q>=r)},sy=step(hi-lo||1,4),sx=step(L.field_T.at(-1),W<420?3:5);let o='';
+for(let v=Math.ceil((lo-p)/sy)*sy;v<=hi+p;v+=sy)o+=`<line x1="${l}" x2="${W-rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${n(Math.abs(v)<sy/1e3?0:v)}</text>`;
+for(let v=0;v<=L.field_T.at(-1)*1.0001;v+=sx)o+=`<text x="${x(v)}" y="${H-b+18}" text-anchor="middle">${n(v)}</text>`;
+const B=last.r.conditions.B_T;o+=`<line x1="${x(B)}" x2="${x(B)}" y1="${t}" y2="${H-b}" stroke="var(--hot)" stroke-dasharray="4 4"/>`;
+o+=L.GHz.map(e=>`<polyline fill="none" stroke="var(--curve)" stroke-width="2" points="${e.map((v,i)=>x(L.field_T[i]).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`).join('');
+o+=`<text x="${(l+W-rr)/2}" y="${H-4}" text-anchor="middle">Field, T</text><text transform="translate(12 ${(t+H-b)/2}) rotate(-90)" text-anchor="middle">Energy, GHz</text><line id="cur" y1="${t}" y2="${H-b}" stroke="var(--soft)" visibility="hidden"/>`;
+g.innerHTML=o;const tell=i=>$('#read').textContent=`At ${n(L.field_T[i])} T: ${L.GHz.map(e=>n(e[i],4)).join(', ')} GHz`;
+const rest=()=>{$('#cur')?.setAttribute('visibility','hidden');$('#read').textContent=`Dashed line: your field, ${n(B)} T. Hyperfine structure is left out.`};rest();
+g.onpointermove=e=>{const m=e.clientX-g.getBoundingClientRect().left,k=L.field_T.length-1,i=Math.max(0,Math.min(k,Math.round((m-l)/(W-l-rr)*k))),c=$('#cur');c.setAttribute('x1',x(L.field_T[i]));c.setAttribute('x2',x(L.field_T[i]));c.setAttribute('visibility','visible');tell(i)};g.onpointerleave=rest};
+const size=new ResizeObserver(draw);
+
+let py=null;
+const boot=()=>py??=(async()=>{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.append(s)});
+const p=await loadPyodide();await p.loadPackage('numpy');const r=await fetch('msq_core.json');if(!r.ok)throw new Error('load');const files=await r.json();p.FS.mkdirTree('/home/pyodide/msq');for(const[k,v]of Object.entries(files))p.FS.writeFile('/home/pyodide/msq/'+k,v);
+p.runPython(`import json
+from msq.quick import evaluate, markdown, InputError
+def _web(s):
+    try:
+        r = evaluate(json.loads(s))
+        return json.dumps(dict(r=r, md=markdown(r)))
+    except InputError as e:
+        return json.dumps(dict(error=str(e)))`);return p.globals.get('_web')})().catch(e=>{py=null;throw e});
+
+$('#form').onsubmit=async e=>{e.preventDefault();const me=++seq,b=$('#go');b.disabled=true;say('Checking… the first check loads Python and can take up to a minute.');
+try{const f=await boot();await new Promise(r=>setTimeout(r,30));const o=JSON.parse(f(JSON.stringify(read())));if(me!==seq)return;
+if(o.error)say(o.error,1);else{show(o);say('Done.');if(innerWidth<=820)$('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+catch(err){console.error(err);if(me===seq)say('The checker could not load or run. Check your connection and try again.',1)}finally{b.disabled=false}};
+const edited=()=>{seq++;$('#go').disabled=false;$('#out').classList.add('old');say('Values changed. Press “Check this molecule” to update the result.')};
+$('#form').addEventListener('input',e=>{if(e.target.id==='preset')return;if(e.target.name==='kind')sync();$('#preset').value='';$('#presetnote').textContent='';edited()});
+const pick=i=>{seq++;const p=D[i];fill(p.values);$('#presetnote').textContent=p.note;show(p.result);say('')};
+$('#preset').onchange=e=>{if(e.target.value!=='')pick(+e.target.value);else{$('#presetnote').textContent='';edited();say('Enter your values, then press “Check this molecule”.')}};
+$('#clear').onclick=()=>{fill({kind:two()?'two':'one',B_T:.34,T_K:4,t_pi_ns:16});$('#preset').value='';$('#presetnote').textContent='';edited();say('Enter your values, then press “Check this molecule”.')};
+const cmd=()=>{const q=s=>"'"+s.replace(/'/g,"'\\''")+"'",nm=$('#cname').value.trim().replace(/[^\w.-]+/g,'_')||'molecule';$('#cmd').textContent=`pip install "msq[all] @ git+https://github.com/shreyasat27/molecularspinqubit_computationalpipeline#subdirectory=v2"\nmsq plan ${nm} ${q($('#smi').value.trim())}\nmsq screen ${nm} ${q($('#smi').value.trim())}`};
+$('#cname').oninput=$('#smi').oninput=cmd;cmd();
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#cmd').textContent);$('#copied').textContent='Copied'}catch{$('#copied').textContent='Select the text below to copy it'}};
+pick(0);
+}
+</script>
+</body></html>

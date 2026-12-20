@@ -1,32 +1,24 @@
-# Molecular spin-qubit screening pipeline, version 2
+# msq: is this organic radical worth trying as a spin qubit?
 
-Repository: https://github.com/shreyasat27/molecularspinqubit_computationalpipeline (the internship version is at the top level; this version 2 is in `v2/`: https://github.com/shreyasat27/molecularspinqubit_computationalpipeline/tree/main/v2).
+**[Open the website](https://shreyasat27.github.io/molecularspinqubit_computationalpipeline/)** to enter values you know and get a verdict, or read the **[handbook](HANDBOOK.md)** to compute them from a structure.
 
-Authors: Shreya Satsangi, Chumuiria Debbarma, Suranjan Shil (order fixed 18 Dec 2026; affiliations to confirm).
+Shreya Satsangi, Chumuiria Debbarma, Suranjan Shil
 
-This rebuilds the MAHE internship pipeline (Aug–Nov 2025): tested, with conventions stated, and with no placeholder numbers. `SOURCES.md` says where every number comes from. The working plan, the paper draft and the copyrighted source papers are not part of the public repository.
+```bash
+pip install "msq[all] @ git+https://github.com/shreyasat27/molecularspinqubit_computationalpipeline#subdirectory=v2"
+msq check                                                    # is everything installed?
+msq values --g 2.0061 --A 98.1 --T2 4.33 --B 1.2 --T 20      # verdict from known values, in seconds
+msq screen tempo 'CC1(C)CCCC(C)(C)N1[O]'                     # compute everything from a SMILES string
+msq compare                                                  # one table of all finished molecules
+```
+
+This is version 2 of the MAHE internship pipeline (Aug–Nov 2025), rebuilt with tests, stated conventions and no placeholder numbers. [`SOURCES.md`](SOURCES.md) says where every number comes from.
 
 **Convention:** H = −2J S₁·S₂, so the singlet–triplet gap is E(S) − E(T) = 2J.
 
-## Screen a new molecule
+## What you get
 
-Aimed at experimentalists: before making or measuring an organic radical, see what its spin
-Hamiltonian, coherence and spectrum will look like, and which measurements are worth doing.
-
-```bash
-# from a SMILES string (RDKit conformers + UFF, then DFT optimisation)
-OMP_NUM_THREADS=4 .venv/bin/python scripts/screen.py tempo 'CC1(C)CCCC(C)(C)N1[O]' --plan
-OMP_NUM_THREADS=4 .venv/bin/python scripts/screen.py tempo 'CC1(C)CCCC(C)(C)N1[O]' --solvent toluene --B 1.2
-# from a geometry you trust (.xyz, .mol, .sdf); multiplicity optional for odd-electron molecules
-OMP_NUM_THREADS=4 .venv/bin/python scripts/screen.py mybiradical geometry.xyz --mult 3
-```
-
-Options: `--solvent` (H / D = 1:1 water:glycerol, or toluene, ethanol, 2-MeTHF, THF, o-terphenyl,
-DCM; add `-d` for deuterated), `--B`, `--T`, `--level screen` (skips g and ESEEM), `--sites`, `--opt`.
-Elements H, B, C, N, O, F are benchmarked; Si, P, S, Cl run with wider error bars; metals and
-heavy atoms get a plan that says what they would need.
-
-The report goes to `results/screen/NAME/report.md`. It always contains:
+`msq screen` writes `results/screen/NAME/report.md` (and `summary.json` for scripts). The report always contains:
 1. **Applicability:** the class of molecule, which observables it needs, which this pipeline computes, approximates or cannot compute, and what method would do better.
 2. **Parameters:** every value with its source and an interval taken from our own benchmarks (`src/msq/accuracy.py`).
 3. **Scorecard:** DiVincenzo criteria, pass / fail / uncertain over the whole parameter box.
@@ -42,7 +34,7 @@ The report goes to `results/screen/NAME/report.md`. It always contains:
 
 | Observable | Method | Accuracy on our benchmarks |
 |---|---|---|
-| Exchange J | BS-DFT B3LYP, Yamaguchi, stability-checked | biverdazyl −569 vs −380 cm⁻¹ (×1.5); weakly coupled bis(verdazyl)s −44.3 vs −14.9 and +36.0 vs +9.65 cm⁻¹ (×3–3.7), so interval ×0.25–1.1, sign right on all three; M06 reproduces published 1(c) value to 2 % |
+| Exchange J | BS-DFT B3LYP, Yamaguchi, stability-checked | biverdazyl −569 vs −380 cm⁻¹ (×1.5); weakly coupled bis(verdazyl)s −44.3 vs −14.9 and +36.0 vs +9.65 cm⁻¹ (×3–3.7), so interval ×0.25–1.1, sign right on all three; M06 reproduces the published 1(c) value to 2 %. M06-2X is no better than B3LYP: −580 (biverdazyl) and −43.5 cm⁻¹ (para, before the stability check) |
 | g tensor | B3LYP, Koseki one-electron SOC, CPKS | TEMPO: within 0.5 ppt on every component |
 | Hyperfine | B3LYP Fermi contact + spin dipolar | TEMPO ¹⁴N: about 14 % too small (lower bound) |
 | D (biradical) | distributed point dipoles over the DFT spin density | biverdazyl magnitude of D: 0.049 (planar), 0.043–0.034 (30–60° twist) vs 0.038 cm⁻¹ measured in solution |
@@ -52,7 +44,7 @@ The report goes to `results/screen/NAME/report.md`. It always contains:
 **Approximate (computed, wider error, flagged):** second-row atoms (Si, P, S, Cl); radical centres closer than about 5 Å; molecules with methyl groups above about 50 K.
 
 **Not computed (the report says what is needed):**
-- Transition-metal and lanthanide qubits: g, D and hyperfine need multireference methods (CASSCF/NEVPT2, e.g. ORCA). Supply literature values and the scorecard and T₂ steps still run.
+- Transition-metal and lanthanide qubits: g, D and hyperfine need multireference methods (CASSCF/NEVPT2, e.g. ORCA). You get a plan that says so, not numbers.
 - Three or more radical centres.
 - T₁: only a labelled toy model. Ab initio T₁ needs a crystal structure, phonons and spin–phonon couplings (e.g. MolForge, Lunghi group), which needs HPC.
 - Readout: not a spin-Hamiltonian property.
@@ -62,6 +54,10 @@ The report goes to `results/screen/NAME/report.md`. It always contains:
 
 | Path | What |
 |---|---|
+| `HANDBOOK.md` | Install, use, read the result, how far to trust it |
+| `src/msq/cli.py` | The `msq` command |
+| `src/msq/quick.py` | Known values in, verdict out (numpy only); the website runs this file |
+| `site/`, `scripts/build_site.py` | The website and its build script |
 | `src/msq/pipeline.py` | Driver: plan, cached DFT / g / hyperfine / D / CCE steps, report |
 | `src/msq/applicability.py` | Molecule class, what it needs, what can be computed, cost estimate |
 | `src/msq/accuracy.py` | Method accuracy from our benchmarks; turns computed values into intervals |
@@ -73,27 +69,28 @@ The report goes to `results/screen/NAME/report.md`. It always contains:
 | `src/msq/zfs.py` | Spin–spin D from distributed point dipoles over the DFT spin density |
 | `src/msq/spectrum.py` | Levels vs field, allowed transitions with matrix elements, Boltzmann populations |
 | `src/msq/encoding.py` | Encoding choice: triplet sublevels, S–T₀, two weakly coupled S = ½, or single spin |
-| `src/msq/dynamics.py` | QuTiP Lindblad Rabi dynamics, π-pulse average gate fidelity, CZ time |
+| `src/msq/dynamics.py` | Lindblad Rabi dynamics, π-pulse average gate fidelity (checked against QuTiP), CZ time |
 | `src/msq/scorecard.py` | DiVincenzo criteria → pass / fail / uncertain, with bounds over all parameter-interval corners |
 | `src/msq/dft/bs_dft.py` | Broken-symmetry DFT and Yamaguchi J |
 | `src/msq/dft/properties.py` | g tensor and hyperfine (pyscf-properties, with a fixed open-shell response) |
 | `src/msq/decoherence/` | PyCCE wrapper and compatibility shim, solvent model, DFT hyperfine, T₁ toy model |
 | `src/msq/supplement.py`, `literature.py` | IJQC 2015 SI geometries and literature values with citations |
-| `scripts/` | `screen.py` (driver), BS-DFT, CCE, g-tensor and ZFS benchmarks, `run_bisverdazyl.py` (weak-J benchmark), `ranking_test.py` (T₂ predictions vs three published series), notebook builder |
-| `tests/` | 85 tests |
+| `scripts/` | BS-DFT, CCE, g-tensor and ZFS benchmarks, `run_bisverdazyl.py` (weak-J benchmark), `ranking_test.py` (T₂ predictions vs three published series), notebook builder |
+| `tests/` | 107 tests |
 | `notebooks/01–06` | Units; spectrum and encoding of 1(c); dynamics and scorecard; J validation; T₂; scope, accuracy and the driver |
 | `results/`, `figures/` | Outputs of the scripts and notebooks |
 
-## Reproduce
+## Work on the code, or reproduce the benchmarks
 
 ```bash
-python3 -m venv --system-site-packages .venv
-.venv/bin/pip install -e . pytest nbformat nbclient ipykernel
-.venv/bin/pip install --only-binary pyscf "pyscf==2.15.0" "pycce==1.1.1" rdkit geometric
-.venv/bin/pip install --no-deps "git+https://github.com/pyscf/properties@4eee5a430fb47eca5962f36fdcaf75c2b87e7ede"
-.venv/bin/python -m pytest
-.venv/bin/python scripts/extract_geometries.py   # needs the IJQC 2015 SI, see below
-.venv/bin/python scripts/make_notebooks.py 01 02 03 04 05
+git clone https://github.com/shreyasat27/molecularspinqubit_computationalpipeline
+cd molecularspinqubit_computationalpipeline/v2
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[all,test]" nbformat nbclient ipykernel
+python -m pytest                             # about a minute
+python scripts/build_site.py ../docs         # rebuild the website after changing site/ or src/msq
+python scripts/extract_geometries.py         # needs the IJQC 2015 SI, see below
+python scripts/make_notebooks.py 01 02 03 04 05
 ```
 
 The IJQC 2015 supporting information (Bhattacharya et al., doi:10.1002/qua.24981) is not redistributed here. Scripts that read it expect it at `sources/papers/qua24981-sup-0001-suppinfo.doc` (download it from the journal page). The geometries extracted from it are already in `data/`, so the package, the tests and the screening driver run without it.

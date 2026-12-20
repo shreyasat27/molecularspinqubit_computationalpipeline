@@ -45,7 +45,7 @@ def main(name, xc="B3LYP", grid_level=3):
         log(f"{f.name} exists"); return
     atom = "; ".join(f"{s} {x:.6f} {y:.6f} {z:.6f}" for s, (x, y, z) in zip(S, X))
     r = run_bs(atom, xc, system=f"bisverdazyl {name}", basis="6-31g(d,p)", cart=True, density_fit=True,
-               auxbasis="def2-universal-jkfit", sites=sites, max_memory=3000, stability=True,
+               auxbasis="def2-universal-jkfit", sites=sites, max_memory=3000, stability=True, restart=True,
                grid_level=int(grid_level), chkfile=str(OUT / f"{name}_{xc}"), log=log)
     d = json.loads(r.to_json()); d.update(isomer=name, J_expt_cm=EXPT[name], geometry="X-ray")
     f.write_text(json.dumps(d, indent=2))

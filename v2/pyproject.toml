@@ -4,15 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "msq"
-version = "0.2.0.dev0"
-description = "Molecular spin-qubit screening pipeline v2 (Satsangi, Debbarma, Shil)"
+version = "0.3.0"
+description = "Is this organic radical worth trying as a spin qubit? Screening pipeline (Satsangi, Debbarma, Shil)"
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "matplotlib", "qutip>=5"]
+dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
-dft = ["pyscf"]
-cce = ["pycce"]
+# everything `msq screen` needs; pyscf-properties is pinned to the commit the benchmarks used
+all = [
+  "scipy", "matplotlib", "qutip>=5", "rdkit", "geometric", "pandas",
+  "pyscf==2.15.0", "pycce==1.1.1",
+  "pyscf-properties @ git+https://github.com/pyscf/properties@4eee5a430fb47eca5962f36fdcaf75c2b87e7ede",
+]
 test = ["pytest"]
+
+[project.scripts]
+msq = "msq.cli:main"
+
+[project.urls]
+Repository = "https://github.com/shreyasat27/molecularspinqubit_computationalpipeline"
 
 [tool.setuptools.packages.find]
 where = ["src"]

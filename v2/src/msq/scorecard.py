@@ -84,6 +84,32 @@ def _value(ps: ParameterSet, corner: dict, name: str):
     return None if p is None else p.value
 
 
+def _spin_part(v, B, T, B1, qubit_line):
+    """Everything that depends on the spin Hamiltonian only (not on T2, T1), for one corner."""
+    # The effective nucleus (A_max) sets the encoding scale only.  Lines, isolation,
+    # Rabi frequency and polarisation use the electronic model: hyperfine sublines
+    # of the same electronic transition are covered by a hard pulse, not "other lines".
+    enc = choose_encoding(build_model(v), B)
+    model = build_model({**v, "A_max": None})
+    enc_e = choose_encoding(model, B)
+    if enc_e.name == enc.name:
+        lines = enc_e.qubit_lines
+    else:
+        model = build_model(v)
+        lines = enc.qubit_lines
+    if not lines:
+        return enc, None
+    pick = min if qubit_line == "lowest" else max
+    q = pick(lines, key=lambda t: t.freq_ghz)
+    f_rabi = q.rabi_ghz(B1)
+    others = [abs(t.freq_ghz - q.freq_ghz) for t in transitions(model, B, min_rel_intensity=1e-3)
+              if (t.i, t.j) != (q.i, q.j)]
+    iso = min(others) if others else np.inf
+    p = boltzmann(np.linalg.eigvalsh(model.H(B)), T)
+    pol = (p[q.i] - p[q.j]) / (p[q.i] + p[q.j])
+    return enc, (q.freq_ghz, f_rabi, iso, pol, model.J_ghz)
+
+
 def evaluate(ps: ParameterSet, qubit_line: str = "lowest") -> dict:
     mono = "J" not in ps and "g2" not in ps
     need = ["g1", "B", "T", "B1"] if mono else ["J", "g1", "g2", "D", "E", "B", "T", "B1"]
@@ -100,39 +126,25 @@ def evaluate(ps: ParameterSet, qubit_line: str = "lowest") -> dict:
     data = {k: [] for k in ("f", "iso", "pol", "ratio", "F", "enc", "tcz")}
     encodings = set()
     enc_warnings: set[str] = set()
+    spin, gate = {}, {}                  # corners that differ only in T2/T1 share the spin part
     for c in ps.corners(CORNER_NAMES):
         v = {n: _value(ps, c, n) for n in CORNER_NAMES}
-        # The effective nucleus (A_max) sets the encoding scale only.  Lines, isolation,
-        # Rabi frequency and polarisation use the electronic model: hyperfine sublines
-        # of the same electronic transition are covered by a hard pulse, not "other lines".
-        enc = choose_encoding(build_model(v), B)
+        key = tuple(v[n] for n in CORNER_NAMES if n not in ("T2", "T1"))
+        if key not in spin:
+            spin[key] = _spin_part(v, B, T, B1, qubit_line)
+        enc, line = spin[key]
         encodings.add(enc.name)
         enc_warnings.update(enc.warnings)
-        model = build_model({**v, "A_max": None})
-        enc_e = choose_encoding(model, B)
-        if enc_e.name == enc.name:
-            lines = enc_e.qubit_lines
-        else:
-            model = build_model(v)
-            lines = enc.qubit_lines
-        all_lines = transitions(model, B, min_rel_intensity=1e-3)
-        if not lines:
+        if line is None:
             for k in (1, 2, 3, 4):
                 rows[k].append(False)
             continue
-        q = min(lines, key=lambda t: t.freq_ghz) if qubit_line == "lowest" else max(lines, key=lambda t: t.freq_ghz)
-        f_rabi = q.rabi_ghz(B1)
-        others = [abs(t.freq_ghz - q.freq_ghz) for t in all_lines if (t.i, t.j) != (q.i, q.j)]
-        iso = min(others) if others else np.inf
-        data["f"].append(q.freq_ghz)
+        f_q, f_rabi, iso, pol, J_ghz = line
+        data["f"].append(f_q)
         data["iso"].append(iso / f_rabi)
         # 1: frequency in band and line isolated
-        ok1 = (th["f_min"] <= q.freq_ghz <= th["f_max"]) and iso >= th["isolation_factor"] * f_rabi
-        rows[1].append(ok1)
+        rows[1].append((th["f_min"] <= f_q <= th["f_max"]) and iso >= th["isolation_factor"] * f_rabi)
         # 2: thermal polarisation of the qubit pair
-        w = np.linalg.eigvalsh(model.H(B))
-        p = boltzmann(w, T)
-        pol = (p[q.i] - p[q.j]) / (p[q.i] + p[q.j])
         data["pol"].append(pol)
         rows[2].append(pol >= th["polarisation_min"])
         # 3: T2 / t_pi
@@ -145,13 +157,15 @@ def evaluate(ps: ParameterSet, qubit_line: str = "lowest") -> dict:
             rows[3].append(None)
         # 4: single-qubit pi-pulse fidelity (+ two-qubit mechanism)
         if T2:
-            F = pi_pulse(f_rabi, T1_ns=T1 if T1 else None, T2_ns=T2)["F_avg"]
+            if (f_rabi, T1, T2) not in gate:
+                gate[f_rabi, T1, T2] = pi_pulse(f_rabi, T1_ns=T1 if T1 else None, T2_ns=T2)["F_avg"]
+            F = gate[f_rabi, T1, T2]
             data["F"].append(F)
             single = F >= th["fidelity_min"]
         else:
             single = None
         if enc.name == "two_qubits":
-            tcz = cz_time_ns(model.J_ghz)
+            tcz = cz_time_ns(J_ghz)
             data["tcz"].append(tcz)
             two = None if not T2 else (T2 / tcz >= th["coherence_ratio_min"])
         else:

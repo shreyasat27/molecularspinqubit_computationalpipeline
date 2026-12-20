@@ -189,3 +189,43 @@ def test_J_benchmarks_inside_interval():
     assert len(m.benchmarks) == 3
     for b in m.benchmarks:
         assert m.lo <= b.ratio <= m.hi and b.computed * b.measured > 0   # sign right on all
+
+
+def test_J_floor():
+    from msq import accuracy
+    p = accuracy.j_parameter(0.0005, "test")
+    assert p.lo == -accuracy.J_FLOOR_CM and p.hi == accuracy.J_FLOOR_CM
+    q = accuracy.j_parameter(9.47, "test")
+    assert q.lo > 0 and abs(q.lo - 9.47 * 0.25) < 1e-9
+
+
+def test_delta_g_uses_tensor_orientation():
+    import numpy as np
+    from msq.encoding import delta_g_ghz, delta_g_powder, distinguishing_scale
+    from msq.hamiltonian import TwoSpinModel
+    g1 = np.diag([2.0090, 2.0061, 2.0021])
+    R = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)       # 90 deg about y: swaps x and z
+    m = TwoSpinModel(J_ghz=0.0, g1=g1, g2=R @ g1 @ R.T)
+    # same principal values, so the old isotropic estimate gave 0; along z it is |2.0021 - 2.0090|
+    expect = 0.0069 * 13.996245 * 3.4
+    assert abs(delta_g_ghz(m, (0, 0, 3.4))[0] - expect) < 1e-3
+    assert abs(distinguishing_scale(m, 3.4)["delta_g_zeeman"] - expect) < 1e-3
+    pw = delta_g_powder(m, 3.4)
+    assert pw["min"] < 0.01 and abs(pw["max"] - expect) < 0.01
+    iso = TwoSpinModel(J_ghz=0.0, g1=2.003, g2=2.006)                # scalar case unchanged
+    assert abs(distinguishing_scale(iso, 1.0)["delta_g_zeeman"] - 0.003 * 13.996245) < 1e-6
+
+
+def test_bs_restart_from_chk(tmp_path):
+    from msq.dft.bs_dft import run_bs
+    atom = "H 0 0 0; H 0 0 3.0"
+    msgs = []
+    kw = dict(basis="sto-3g", cart=False, density_fit=False, chkfile=str(tmp_path / "h2"))
+    r1 = run_bs(atom, "B3LYP", log=msgs.append, **kw)
+    r2 = run_bs(atom, "B3LYP", restart=True, log=msgs.append, **kw)
+    assert abs(r1.J_cm - r2.J_cm) < 1e-3
+    assert sum("restart: initial density" in m for m in msgs) == 2
+    # a checkpoint for another geometry is ignored, not reused
+    msgs.clear()
+    run_bs("H 0 0 0; H 0 0 3.2", "B3LYP", restart=True, log=msgs.append, **kw)
+    assert any("different molecule" in m for m in msgs)

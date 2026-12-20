@@ -41,6 +41,12 @@ def max_concentration_uM(T2_us: float, factor: float = 5.0) -> float:
     return C / units.N_A / 1e3 * 1e6                   # mol/L -> umol/L
 
 
+def triplet_population(J_cm: float, T_K: float) -> float:
+    """Thermal population of the triplet for H = -2J S1.S2 (zero-field and Zeeman splitting neglected)."""
+    x = float(np.exp(-2 * abs(J_cm) * CM_TO_K / T_K)) if T_K > 0 else 0.0
+    return 3 / (3 + x) if J_cm > 0 else 3 * x / (1 + 3 * x)
+
+
 def sheet(p) -> str:
     """Markdown 'experiment planning' section for a Pipeline `p` whose steps have run."""
     from . import solvents as solv
@@ -99,13 +105,22 @@ def sheet(p) -> str:
     if k == "biradical" and ex:
         acc = accuracy.get("J/BS-B3LYP")
         J = ex["J_cm"]; lo, hi = sorted((J * acc.lo, J * acc.hi))
+        if abs(J) < accuracy.J_FLOOR_CM:
+            fl = accuracy.J_FLOOR_CM
+            out += ["", "### Spin state", "",
+                    f"- |J| is below what broken-symmetry DFT resolves (< {fl:.4f} cm⁻¹ = "
+                    f"{units.convert(fl, 'cm-1', 'GHz') * 1e3:.0f} MHz; computed {J:.1e} cm⁻¹, sign unknown). "
+                    f"The singlet–triplet gap is below {2 * fl * CM_TO_K * 1e3:.0f} mK"
+                    + (f", so at {T:g} K all four spin states are equally populated." if T > 20 * 2 * fl * CM_TO_K
+                       else "."),
+                    "- Measure J from the fluid-solution EPR spectrum (extra lines when J is comparable to the "
+                    "¹⁴N hyperfine) or from multifrequency powder spectra; DEER/PELDOR gives the dipolar part."]
+            ex = None
+    if k == "biradical" and ex:
         gap_K = 2 * abs(J) * CM_TO_K
         gaps = sorted(2 * abs(j) * CM_TO_K for j in (lo, hi))
 
-        def p_triplet(j):
-            x = np.exp(-2 * abs(j) * CM_TO_K / T) if T > 0 else 0.0
-            return 3 / (3 + x) if j > 0 else 3 * x / (1 + 3 * x)
-
+        p_triplet = lambda j: triplet_population(j, T)
         out += ["", "### Spin state", "",
                 f"- J = {J:.2f} cm⁻¹ (H = −2J S1·S2; benchmark interval {lo:.2f} to {hi:.2f}). "
                 f"Singlet–triplet gap 2|J| = {2 * abs(J):.2f} cm⁻¹ = {gap_K:.1f} K "
