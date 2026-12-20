@@ -30,6 +30,8 @@ def _molecule_args(p):
                                                   "o-terphenyl, DCM, none; add -d for deuterated")
     p.add_argument("--level", default="full", choices=["full", "screen"], help="screen skips g and 14N ESEEM (faster)")
     p.add_argument("--sites", help="radical-centre atoms, 0-based, e.g. '0,1;5,6' (default: found automatically)")
+    p.add_argument("--nevpt2", action="store_true", help="biradicals: also compute J with CASSCF/NEVPT2 and use it "
+                   "(more accurate than DFT on our benchmarks; ~30 min for 60 atoms, 8 GB RAM and ~10 GB disk)")
     p.add_argument("--opt", action="store_true", help="optimise a file geometry first (SMILES input always is)")
     p.add_argument("--out", type=Path, help="results folder (default: results/screen/NAME here, or $MSQ_RESULTS/NAME)")
 
@@ -44,7 +46,8 @@ def _pipeline(a):
         raise ValueError(f"file not found: {a.input}")
     else:
         spec = MoleculeSpec.from_smiles(a.name, a.input, a.mult, a.charge, core_sites=sites)
-    return Pipeline(spec, Conditions(B_T=a.B, T_K=a.T, solvent=a.solvent), outdir=a.out, level=a.level)
+    return Pipeline(spec, Conditions(B_T=a.B, T_K=a.T, solvent=a.solvent), outdir=a.out, level=a.level,
+                    nevpt2=getattr(a, "nevpt2", False))
 
 
 def check(_=None) -> int:

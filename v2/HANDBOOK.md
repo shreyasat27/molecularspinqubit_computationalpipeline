@@ -76,6 +76,7 @@ report = msq.screen("tempo", "CC1(C)CCCC(C)(C)N1[O]", T_K=20, solvent="toluene")
 | `--mult` | 2 for one radical, 3 for two | worked out from a SMILES |
 | `--level screen` | skip g and ¹⁴N echo modulation, to save time | `full` |
 | `--opt` | optimise a file geometry first (a SMILES always is) | off |
+| `--nevpt2` | two radicals: also compute J with CASSCF/NEVPT2 and use it in the verdicts. Much closer to experiment than DFT, but 20–40 min for 60 atoms, 8 GB RAM and about 10 GB free disk | off |
 
 ## 4. Read the result
 
@@ -97,7 +98,8 @@ The targets are those of a working quantum computer (10,000 gates within T2, 99.
 | ¹⁴N hyperfine | TEMPO: 11–14 % too small |
 | T2 in ordinary (protonated) glass | within a factor 0.6–1.5 |
 | T2 in deuterated glass | much less certain, and up to about 6 times too long if the molecule keeps its CH₃ groups |
-| J | right sign, but 1.5–4 times too large. Treat it as an upper estimate. Below about 66 MHz it cannot be resolved at all |
+| J (DFT, default) | right sign, but 1.5–4 times too large. Treat it as an upper estimate. Below about 66 MHz it cannot be resolved at all |
+| J (`--nevpt2`) | right sign on all three tests; the measured value was 0–4 cm⁻¹ higher (×0.79–1.5). Tested on verdazyls only |
 | D | biverdazyl: 28 % too large in the flat geometry. BTurea: 9 % too small, 1.6 times the measurement error |
 
 Not covered: metal complexes, three or more unpaired electrons, concentrated solids, T1, and single-molecule readout. The report says what to measure instead.

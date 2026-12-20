@@ -3,7 +3,7 @@
     OMP_NUM_THREADS=1 .venv/bin/python scripts/screen_1c.py
 
 Seeds results/screen/1c_UM06/ with the UB3LYP triplet (results/bs_dft/1c_UM06_B3LYP.*),
-the B3LYP broken-symmetry J, and the g tensor / hyperfine from scripts/gtensor.py 1c
+the B3LYP broken-symmetry J, the CASSCF/NEVPT2 J (results/multiref/1c.json), and the g tensor / hyperfine from scripts/gtensor.py 1c
 (when present), then lets the driver compute D, T2 and the report.
 """
 import json
@@ -36,6 +36,12 @@ if not (out / "scf.json").exists():
                         geometry=spec.geometry_source))
 if not (out / "exchange.json").exists():
     p._save("exchange", json.loads((src / "1c_UM06_B3LYP.json").read_text()))
+mr = ROOT / "results/multiref/1c.json"          # CASSCF/NEVPT2 J (scripts/run_multiref_J.py 1c auto)
+if mr.exists() and not (out / "exchange_nevpt2.json").exists():
+    d = json.loads(mr.read_text())
+    run = d["runs"]["auto_6,6"]
+    run.update(sites=d["sites"], geometry=d["geometry"], source="results/multiref/1c.json")
+    p._save("exchange_nevpt2", run)
 gj = ROOT / "results/gtensor/g_1c.json"
 if gj.exists():
     d = json.loads(gj.read_text())

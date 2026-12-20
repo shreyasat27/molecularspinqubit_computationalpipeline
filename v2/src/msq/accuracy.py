@@ -45,10 +45,13 @@ class MethodAccuracy:
     not_valid_for: str
     upgrade: str                     # what would do better, and what it needs
     notes: str = ""
+    add_lo: float = 0.0              # factor model only: also allow x + add_lo ... x + add_hi
+    add_hi: float = 0.0              # (an absolute error that matters when x is small)
 
     def interval(self, x: float) -> tuple[float, float]:
         if self.model == "factor":
             a, b = x * self.lo, x * self.hi
+            a, b = min(a, b, x + self.add_lo), max(a, b, x + self.add_hi)
         else:
             a, b = x + self.lo, x + self.hi
         return (min(a, b), max(a, b))
@@ -82,7 +85,7 @@ _reg("J/BS-B3LYP", MethodAccuracy(
     ),
     valid_for="two localised S=1/2 radical centres; organic, light atoms; sign reliable on all three benchmarks",
     not_valid_for="strongly multireference diradicals (<S2>_BS far from 1), >2 spin centres, metals",
-    upgrade="CASSCF/NEVPT2 or DDCI on the two magnetic orbitals (ORCA); a range-separated or higher-exact-exchange "
+    upgrade="CASSCF/NEVPT2 on the radical pi orbitals: built in (Pipeline(nevpt2=True), msq screen --nevpt2), see 'J/CASSCF-NEVPT2'; a range-separated or higher-exact-exchange "
             "functional benchmarked on the same three molecules",
     notes="B3LYP over-estimates |J| on every benchmark: x1.5 for the strongly coupled biverdazyl (-380 cm-1), "
           "x3.0 and x3.7 for the weakly coupled, phenylene-bridged bis(verdazyl)s (-14.9 and +9.65 cm-1). The error "
@@ -98,8 +101,31 @@ J_FLOOR_EH = 1e-8
 J_FLOOR_CM = J_FLOOR_EH * 219474.6313632
 
 
-def j_parameter(J_cm: float, source: str) -> Parameter:
+_reg("J/CASSCF-NEVPT2", MethodAccuracy(
+    observable="exchange J", method="SA-CASSCF + SC-NEVPT2, pi active space chosen by natural occupation "
+                                    "(0.02-1.98), 6-31G(d,p) cart, DF",
+    model="factor", lo=0.75, hi=1.6, add_lo=0.0, add_hi=4.0,
+    benchmarks=(
+        Benchmark("biverdazyl (planar, crystal)", -481.43, -380.0, "cm-1",
+                  "results/multiref/biverdazyl.json", "Brook et al., J. Phys. Chem. 100, 2066 (1996)"),
+        Benchmark("1,4-phenylene bis(verdazyl) (X-ray)", -18.74, -14.9, "cm-1",
+                  "results/multiref/para.json", "Gilroy et al., J. Org. Chem. 72, 8062 (2007)"),
+        Benchmark("1,3-phenylene bis(verdazyl) (X-ray)", 6.43, 9.65, "cm-1",
+                  "results/multiref/meta.json", "Gilroy et al., J. Org. Chem. 72, 8062 (2007)"),
+    ),
+    valid_for="organic biradicals whose two radicals are pi systems of >= 3 atoms each, |J| up to ~1000 cm-1",
+    not_valid_for="radicals with sigma spin, metals, more than two spin centres; bridges that carry spin of their own",
+    upgrade="bridge pi orbitals in the active space (DMRG-NEVPT2 or larger CAS), QD-NEVPT2, a larger basis",
+    notes="Three benchmarks, all verdazyls; sign right on all three. The measured J was above (more positive than) "
+          "the computed one every time: by 101 cm-1 for the biverdazyl (x0.79) and by 3.2-3.8 cm-1 for the "
+          "phenylene-bridged pair, possibly because the bridge pi orbitals are not active. Hence the interval: "
+          "x0.75-1.6, widened upward by 4 cm-1 for weak couplings. Not yet tested on nitroxides."))
+
+
+def j_parameter(J_cm: float, source: str, method: str = "J/BS-B3LYP") -> Parameter:
     """Computed J as a scorecard parameter: benchmark interval, or +-floor when |J| is unresolvable."""
+    if method != "J/BS-B3LYP":
+        return get(method).parameter("J", J_cm, "cm-1", source)
     if abs(J_cm) < J_FLOOR_CM:
         return Parameter("J", J_cm, "cm-1", f"computed: {source}", kind="computed", lo=-J_FLOOR_CM,
                          hi=J_FLOOR_CM, note=f"|J| below the BS-DFT resolution ({J_FLOOR_CM:.4f} cm-1): "

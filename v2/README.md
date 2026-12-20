@@ -35,6 +35,7 @@ This is version 2 of the MAHE internship pipeline (Aug–Nov 2025), rebuilt with
 | Observable | Method | Accuracy on our benchmarks |
 |---|---|---|
 | Exchange J | BS-DFT B3LYP, Yamaguchi, stability-checked | biverdazyl −569 vs −380 cm⁻¹ (×1.5); weakly coupled bis(verdazyl)s −44.3 vs −14.9 and +36.0 vs +9.65 cm⁻¹ (×3–3.7), so interval ×0.25–1.1, sign right on all three; below 0.0022 cm⁻¹ (66 MHz) only an upper limit, as for BTurea (−20.5 MHz measured); M06 reproduces the published 1(c) value to 2 %. M06-2X is no better than B3LYP: −580 (biverdazyl) and −43.5 cm⁻¹ (para, before the stability check) |
+| Exchange J, optional (`--nevpt2`) | SA-CASSCF + SC-NEVPT2 on the radical π orbitals, chosen automatically by natural occupation | biverdazyl −481 vs −380, para −18.7 vs −14.9, meta +6.4 vs +9.65 cm⁻¹: sign right on all three, measured value always 0–4 cm⁻¹ (×0.79–1.5) more positive, so interval ×0.75–1.6 widened upward by 4 cm⁻¹. 1(c): +1.9 cm⁻¹ (B3LYP +9.5). About 20–35 min for 65 atoms here; needs 8 GB RAM and ~10 GB free disk. Not yet tested on nitroxides |
 | g tensor | B3LYP, Koseki one-electron SOC, CPKS | TEMPO: within 0.5 ppt on every component |
 | Hyperfine | B3LYP Fermi contact + spin dipolar | TEMPO ¹⁴N: about 14 % too small (lower bound) |
 | D (biradical) | distributed point dipoles over the DFT spin density | biverdazyl magnitude of D: 0.049 (planar), 0.043–0.034 (30–60° twist) vs 0.038 cm⁻¹ measured in solution; BTurea: 48.3 vs 52.8 ± 2.9 MHz (spin–spin distance 11.8 vs 11.4 ± 0.2 Å) |
@@ -72,11 +73,12 @@ This is version 2 of the MAHE internship pipeline (Aug–Nov 2025), rebuilt with
 | `src/msq/dynamics.py` | Lindblad Rabi dynamics, π-pulse average gate fidelity (checked against QuTiP), CZ time |
 | `src/msq/scorecard.py` | DiVincenzo criteria → pass / fail / uncertain, with bounds over all parameter-interval corners |
 | `src/msq/dft/bs_dft.py` | Broken-symmetry DFT and Yamaguchi J |
+| `src/msq/dft/multiref.py`, `fastdf.py` | CASSCF/NEVPT2 J: automatic π active space, state-averaged orbitals, NEVPT2 without the large disk files |
 | `src/msq/dft/properties.py` | g tensor and hyperfine (pyscf-properties, with a fixed open-shell response) |
 | `src/msq/decoherence/` | PyCCE wrapper and compatibility shim, solvent model, DFT hyperfine, T₁ toy model |
 | `src/msq/supplement.py`, `literature.py` | IJQC 2015 SI geometries and literature values with citations |
-| `scripts/` | BS-DFT, CCE, g-tensor and ZFS benchmarks, `run_bisverdazyl.py` (weak-J benchmark), `ranking_test.py` (T₂ predictions vs three published series), notebook builder |
-| `tests/` | 113 tests |
+| `scripts/` | BS-DFT, CCE, g-tensor and ZFS benchmarks, `run_bisverdazyl.py` (weak-J benchmark), `run_multiref_J.py` (CASSCF/NEVPT2 J benchmarks and 1(c)), `ranking_test.py` (T₂ predictions vs three published series), notebook builder |
+| `tests/` | 124 tests |
 | `notebooks/01–06` | Units; spectrum and encoding of 1(c); dynamics and scorecard; J validation; T₂; scope, accuracy and the driver |
 | `results/`, `figures/` | Outputs of the scripts and notebooks |
 

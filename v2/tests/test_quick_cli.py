@@ -140,3 +140,16 @@ def test_biradical_hyperfine_is_per_radical(tmp_path):
     p._save("hyperfine", dict(nuclei=[dict(element="N", isotope="14N", atom=i, A_max_abs=42.0) for i in (0, 2)]))
     assert p.kind() == "biradical"
     assert p.parameters()["A_max"].value == pytest.approx(84.0)
+
+
+def test_nevpt2_J_replaces_dft_when_present(tmp_path):
+    from msq.pipeline import Pipeline
+    xyz = "N 0 0 0\nO 0 0 1.28\nN 0 0 12\nO 0 0 13.28\n"
+    p = Pipeline(_spec(xyz, 3), outdir=tmp_path, log_fn=lambda m: None)
+    p._save("exchange", dict(J_cm=9.47, notes=[]))
+    assert p.parameters()["J"].value == pytest.approx(9.47)
+    p._save("exchange_nevpt2", dict(J_NEVPT2_cm=1.87, notes=[]))
+    J = p.parameters()["J"]
+    assert J.value == pytest.approx(1.87) and (J.lo, J.hi) == pytest.approx((1.87 * 0.75, 5.87))
+    p._save("exchange_nevpt2", dict(J_NEVPT2_cm=1.87, notes=["unreliable: CASSCF not converged"]))
+    assert p.parameters()["J"].value == pytest.approx(9.47)

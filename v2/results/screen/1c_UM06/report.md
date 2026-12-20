@@ -10,7 +10,7 @@ Conditions: B = 0.34 T, T = 4.0 K, 16 ns pi pulse, solvent 'H'.
 
 | Observable | Needed for | Status | Method | Notes | Better with |
 |---|---|---|---|---|---|
-| exchange J | encoding; S-T gap; 2-qubit gate | **computed** | BS-DFT B3LYP, Yamaguchi | — | CASSCF/NEVPT2 or DDCI on the two magnetic orbitals (ORCA); a range-separated or higher-exact-exchange functional benchmarked on the same three molecules |
+| exchange J | encoding; S-T gap; 2-qubit gate | **computed** | CASSCF/NEVPT2 on the radical π orbitals (BS-DFT B3LYP for comparison) | — | CASSCF/NEVPT2 on the radical pi orbitals: built in (Pipeline(nevpt2=True), msq screen --nevpt2), see 'J/CASSCF-NEVPT2'; a range-separated or higher-exact-exchange functional benchmarked on the same three molecules |
 | g tensor | qubit frequency; Δg addressability | **computed** | UKS B3LYP, Koseki SOC, CPKS | one g tensor for the whole triplet, so Δg between the two centres is taken as 0; two tilted but identical centres do differ in g along the field (the encoding check handles this when each centre's tensor is given). Site g: compute each half with the other radical reduced (e.g. N–O• → N–OH), or measure by multifrequency EPR | SOMF(1X) or CASSCF g (ORCA) for heavy-atom or metal radicals |
 | zero-field splitting D | resolves the two triplet lines | **approximate** | distributed point dipoles over the spin density | one benchmark (biverdazyl, ×1.28 planar); ±30 % used | full McWeeny-Mizuno spin-spin D with density fitting (needs a DF implementation); CASSCF for metals |
 | hyperfine tensors | linewidth; encoding; T2 bath | **computed** | UKS B3LYP Fermi contact + spin dipolar | lower bound on the size of A (6-31G(d,p)) | EPR-II/EPR-III or IGLO basis; PSO/SOC correction for heavy atoms |
@@ -24,7 +24,7 @@ Conditions: B = 0.34 T, T = 4.0 K, 16 ns pi pulse, solvent 'H'.
 ```
 g1 = 2.006 [2.004, 2.009]   (computed: results/screen/1c_UM06/g.json (orientation spread of principal values + benchmark error))
 g2 = 2.006   (computed: triplet g; site-resolved g not computed, Δg = 0 assumed)
-J = 9.473 [2.368, 10.42] cm-1  (computed: results/screen/1c_UM06/exchange.json)
+J = 1.873 [1.405, 5.873] cm-1  (computed: results/screen/1c_UM06/exchange_nevpt2.json)
 D = -0.5448 [-0.7083, -0.3814] GHz  (computed: results/screen/1c_UM06/zfs.json)
 E = 0.03516 [0, 0.04571] GHz  (computed: results/screen/1c_UM06/zfs.json)
 A_max = 54.53 [54.53, 68.16] MHz  (computed: results/screen/1c_UM06/hyperfine.json (1H, 14N; 13C at 1.1 % ignored; twice the triplet value = coupling to one radical))
@@ -51,7 +51,7 @@ fidelity_min = 0.999   (threshold: single-qubit gate target (heuristic))
 | 4 | Universal gates | pi-pulse F_avg; 2-qubit mechanism | 0.999 – 0.999  | F ≥ 0.999; CZ available | **uncertain** |
 | 5 | Qubit-specific measurement | single-molecule readout channel | n/a  | readout channel identified | **uncertain** |
 
-- **1. Well-characterised qubit**: encoding(s) over the parameter box: ['triplet']; isolation/Rabi range: (17.1760611436204, 32.01381745479093); nuclear ESEEM depth 1.00: the line is not a clean two-level transition (electron flips also flip nuclei); scalability not assessed (single molecule)
+- **1. Well-characterised qubit**: encoding(s) over the parameter box: ['triplet']; isolation/Rabi range: (17.176052083633262, 32.01381572509817); nuclear ESEEM depth 1.00: the line is not a clean two-level transition (electron flips also flip nuclei); scalability not assessed (single molecule)
 - **2. Initialisation**: thermal initialisation only; optical/chemical routes not modelled
 - **3. Long decoherence time**: 
 - **4. Universal gates**: triplet encoding: intramolecular 2-qubit gate not available; needs intermolecular coupling
@@ -83,8 +83,8 @@ Derived from the computed parameters above; error bars from our benchmarks. Wher
 
 ### Spin state
 
-- J = 9.47 cm⁻¹ (H = −2J S1·S2; benchmark interval 2.37 to 10.42). Singlet–triplet gap 2|J| = 18.95 cm⁻¹ = 27.3 K (interval 6.8–30.0 K); triplet ground state. B3LYP over-estimated |J| on all three benchmarks, by x3–3.7 for weakly coupled pairs, so the true gap is most likely near the low end.
-- At 4 K the triplet holds 100 % of the molecules (94–100 % over the J interval).
+- J = 1.87 cm⁻¹ (H = −2J S1·S2; benchmark interval 1.40 to 5.87). Singlet–triplet gap 2|J| = 3.75 cm⁻¹ = 5.4 K (interval 4.0–16.9 K); triplet ground state. Method: CASSCF/NEVPT2 on the radical π orbitals; on three benchmarks the measured J was 0–4 cm⁻¹ (×0.79–1.5) more positive than computed. BS-DFT B3LYP gave 9.47 cm⁻¹.
+- At 4 K the triplet holds 92 % of the molecules (89–100 % over the J interval).
 - D = -545 MHz (0.0182 cm⁻¹): look for the outer triplet turning points 2|D| apart and the weak half-field (Δm_s = 2) line near 169 mT at X band. Its intensity vs T tracks the triplet population and so checks the sign and size of J.
 
 ### Coherence: what deuteration buys
@@ -122,12 +122,13 @@ Not-computed and approximate entries first: those are where a measurement saves 
 
 | Observable | Method | Error model | Benchmarks | Not valid for | Upgrade |
 |---|---|---|---|---|---|
-| exchange J | BS-DFT B3LYP(VWN3)/6-31G(d,p), Yamaguchi | × 0.25 – 1.1 | biverdazyl (planar, crystal): -568.8 vs -380 cm-1; 1,4-phenylene bis(verdazyl) (X-ray): -44.25 vs -14.9 cm-1; 1,3-phenylene bis(verdazyl) (X-ray): 35.97 vs 9.65 cm-1 | strongly multireference diradicals (<S2>_BS far from 1), >2 spin centres, metals | CASSCF/NEVPT2 or DDCI on the two magnetic orbitals (ORCA); a range-separated or higher-exact-exchange functional benchmarked on the same three molecules |
+| exchange J | BS-DFT B3LYP(VWN3)/6-31G(d,p), Yamaguchi | × 0.25 – 1.1 | biverdazyl (planar, crystal): -568.8 vs -380 cm-1; 1,4-phenylene bis(verdazyl) (X-ray): -44.25 vs -14.9 cm-1; 1,3-phenylene bis(verdazyl) (X-ray): 35.97 vs 9.65 cm-1 | strongly multireference diradicals (<S2>_BS far from 1), >2 spin centres, metals | CASSCF/NEVPT2 on the radical pi orbitals: built in (Pipeline(nevpt2=True), msq screen --nevpt2), see 'J/CASSCF-NEVPT2'; a range-separated or higher-exact-exchange functional benchmarked on the same three molecules |
+| exchange J | SA-CASSCF + SC-NEVPT2, pi active space chosen by natural occupation (0.02-1.98), 6-31G(d,p) cart, DF | × 0.75 – 1.6 | biverdazyl (planar, crystal): -481.43 vs -380 cm-1; 1,4-phenylene bis(verdazyl) (X-ray): -18.74 vs -14.9 cm-1; 1,3-phenylene bis(verdazyl) (X-ray): 6.43 vs 9.65 cm-1 | radicals with sigma spin, metals, more than two spin centres; bridges that carry spin of their own | bridge pi orbitals in the active space (DMRG-NEVPT2 or larger CAS), QD-NEVPT2, a larger basis |
 | exchange J | BS-DFT M06/6-31G(d,p), Yamaguchi | × 0.9 – 1.1 | 1(c), like-for-like reproduction of published M06: 12.92 vs 13.16 cm-1 | as for B3LYP | as for B3LYP |
 | g shift (each principal value) | UKS B3LYP/6-31G(d,p), 1e SOC with Koseki charges, CPKS | -0.0006 … +0.0006 | TEMPO g_x: 2.01008 vs 2.00955 ; TEMPO g_y: 2.00637 vs 2.00632 ; TEMPO g_z: 2.0021 vs 2.0024  | Z > 10 (S, Cl, Br, metals): Koseki charges exist up to Z = 18 in pyscf but are untested here; heavier atoms need a full two-electron or relativistic treatment | SOMF(1X) or CASSCF g (ORCA) for heavy-atom or metal radicals |
 | hyperfine principal values | UKS B3LYP/6-31G(d,p), Fermi contact + spin dipolar | × 1 – 1.2 | TEMPO 14N A_zz: 84.35 vs 98.1 MHz; TEMPO 14N A_xx: 17.03 vs 19.2 MHz | heavy nuclei (relativistic contact term); 13C/1H with near-zero spin density (sign uncertain) | EPR-II/EPR-III or IGLO basis; PSO/SOC correction for heavy atoms |
 | Hahn-echo T2, protonated glass (solvent 1H >= 80 M) | PyCCE CCE-2, DFT hyperfine, random solvent protons | × 0.6 – 1.5 | d18-TEMPO, 1:1 H2O:glycerol, Q band (solvent-only bath): 2.92 vs 4.23 us; TEMPO, 1:1 H2O:glycerol, Q band (full pipeline): 3.27 vs 4.33 us; d18-TEMPO, 1:1 H2O:glycerol, Q band (full pipeline): 3.28 vs 4.23 us; 3-maleimido-PROXYL, 80:20 H2O:glycerol, W band, 100 % 1H: 3.37 vs 2.14 us; 3-maleimido-PROXYL, 80:20 H2O:glycerol, W band, 75 % 1H: 4.2 vs 2.72 us | deuterated glasses (see the two deuterated entries), concentrated solids (electron-electron dipolar bath), T above ~50-80 K (methyl rotation, T1 limit), molecules where T1 < T2 | MD-sampled solvation shell; electron spin bath (PyCCE or MolForge) for crystals |
 | Hahn-echo T2, deuterated glass (solvent 1H < 80 M), molecule without protonated methyls | PyCCE CCE-2, DFT hyperfine, random solvent 1H/2H | × 0.85 – 3 | d18-TEMPO, 1:1 H2O:glycerol, 30 M 1H: 10.88 vs 10.19 us; d18-TEMPO, 1:1 H2O:glycerol, 10 M 1H: 23.68 vs 20.82 us; d18-TEMPO, 1:1 H2O:glycerol, 3 M 1H: 32.01 vs 45.54 us; d18-TEMPO, 1:1 H2O:glycerol, 1 M 1H: 32.19 vs 93 us | molecules with protonated methyl groups (separate entry) | 2H nuclear quadrupole in the bath (suppresses deuteron flip-flops); measured values at <10 M 1H |
 | Hahn-echo T2, deuterated glass (solvent 1H < 80 M), molecule with protonated methyls | PyCCE CCE-2, DFT hyperfine, random solvent 1H/2H, static methyl protons | × 0.15 – 0.6 | 3-maleimido-PROXYL, 80:20 H2O:glycerol, W band, 50 % 1H: 6.18 vs 3.31 us; 3-maleimido-PROXYL, 80:20 H2O:glycerol, W band, 25 % 1H: 11.19 vs 4.29 us; 3-maleimido-PROXYL, 80:20 H2O:glycerol, W band, 0 % 1H: 36.48 vs 6.4 us | quantitative T2 once the solvent is deuterated | methyl rotation/tunnelling in the bath dynamics; deuterated methyls in the experiment |
-| zero-field splitting D | distributed point dipoles over the DFT spin density (two centres) | × 0.7 – 1.3 | biverdazyl |D|, planar geometry: 0.0485 vs 0.038 cm-1 | spin-orbit D (heavy atoms, metals); centres sharing atoms | full McWeeny-Mizuno spin-spin D with density fitting (needs a DF implementation); CASSCF for metals |
+| zero-field splitting D | distributed point dipoles over the DFT spin density (two centres) | × 0.7 – 1.3 | biverdazyl |D|, planar geometry: 0.0485 vs 0.038 cm-1; BTurea |D| (spins 11.8 A apart): 48.3 vs 52.8 MHz | spin-orbit D (heavy atoms, metals); centres sharing atoms | full McWeeny-Mizuno spin-spin D with density fitting (needs a DF implementation); CASSCF for metals |
 | T1 | phenomenological direct + Raman + Orbach toy | × 1 – 1 | none yet | any prediction | ab initio spin-phonon relaxation (MolForge; Lunghi, Sci. Adv. 2022): needs a crystal structure, periodic phonons and spin-Hamiltonian derivatives (HPC) |

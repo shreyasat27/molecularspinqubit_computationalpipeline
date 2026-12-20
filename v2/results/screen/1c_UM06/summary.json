@@ -27,12 +27,12 @@
    "source": "computed: triplet g; site-resolved g not computed, \u0394g = 0 assumed"
   },
   "J": {
-   "value": 9.47284091803254,
-   "lo": 2.368210229508135,
-   "hi": 10.420125009835795,
+   "value": 1.873230377012997,
+   "lo": 1.4049227827597477,
+   "hi": 5.873230377012997,
    "unit": "cm-1",
    "kind": "computed",
-   "source": "computed: results/screen/1c_UM06/exchange.json"
+   "source": "computed: results/screen/1c_UM06/exchange_nevpt2.json"
   },
   "D": {
    "value": -0.544849125652154,
@@ -154,8 +154,8 @@
   {
    "criterion": "Well-characterised qubit",
    "observable": "qubit line frequency",
-   "lo": 8.832190512756966,
-   "hi": 9.170895679054578,
+   "lo": 8.832190548433772,
+   "hi": 9.17089587321808,
    "unit": "GHz",
    "threshold": "1\u2013100 GHz and isolated \u2265 10\u00d7 Rabi",
    "verdict": "uncertain"
@@ -163,8 +163,8 @@
   {
    "criterion": "Initialisation",
    "observable": "thermal polarisation of qubit pair at 4 K",
-   "lo": 0.05293525909846463,
-   "hi": 0.05496125522264204,
+   "lo": 0.052935259311891913,
+   "hi": 0.05496125638392084,
    "unit": "",
    "threshold": "\u2265 0.5",
    "verdict": "fail"
@@ -172,8 +172,8 @@
   {
    "criterion": "Long decoherence time",
    "observable": "T2 / t_pi",
-   "lo": 229.6173383325059,
-   "hi": 576.1200216355317,
+   "lo": 229.61733917215074,
+   "hi": 576.1200322711879,
    "unit": "",
    "threshold": "\u2265 10000",
    "verdict": "fail"
@@ -181,8 +181,8 @@
   {
    "criterion": "Universal gates",
    "observable": "pi-pulse F_avg; 2-qubit mechanism",
-   "lo": 0.998550677358629,
-   "hi": 0.9994217932779307,
+   "lo": 0.9985506773639221,
+   "hi": 0.9994217932886001,
    "unit": "",
    "threshold": "F \u2265 0.999; CZ available",
    "verdict": "uncertain"

@@ -101,10 +101,13 @@ def sheet(p) -> str:
         out.append(f"- Nuclear Larmor frequencies at X band (ESEEM/ENDOR positions): {larmor}.")
 
     # ---- spin state -------------------------------------------------------------------------
+    mr = p.usable_nevpt2() if k == "biradical" else None
+    if mr:
+        ex = dict(ex or {}, J_cm=mr["J_NEVPT2_cm"])
     if k == "biradical" and ex:
-        acc = accuracy.get("J/BS-B3LYP")
-        J = ex["J_cm"]; lo, hi = sorted((J * acc.lo, J * acc.hi))
-        if abs(J) < accuracy.J_FLOOR_CM:
+        acc = accuracy.get("J/CASSCF-NEVPT2" if mr else "J/BS-B3LYP")
+        J = ex["J_cm"]; lo, hi = acc.interval(J)
+        if abs(J) < accuracy.J_FLOOR_CM and not mr:
             fl = accuracy.J_FLOOR_CM
             out += ["", "### Spin state", "",
                     f"- |J| is below what broken-symmetry DFT resolves (< {fl:.4f} cm⁻¹ = "
@@ -123,9 +126,13 @@ def sheet(p) -> str:
         out += ["", "### Spin state", "",
                 f"- J = {J:.2f} cm⁻¹ (H = −2J S1·S2; benchmark interval {lo:.2f} to {hi:.2f}). "
                 f"Singlet–triplet gap 2|J| = {2 * abs(J):.2f} cm⁻¹ = {gap_K:.1f} K "
-                f"(interval {gaps[0]:.1f}–{gaps[1]:.1f} K); {'triplet' if J > 0 else 'singlet'} ground state. "
-                "B3LYP over-estimated |J| on all three benchmarks, by x3–3.7 for weakly coupled pairs, so the true "
-                "gap is most likely near the low end."]
+                f"(interval {gaps[0]:.1f}–{gaps[1]:.1f} K); {'triplet' if J > 0 else 'singlet'} ground state"
+                + (" if the sign is right (the interval includes 0)." if lo < 0 < hi else ". ")
+                + ("Method: CASSCF/NEVPT2 on the radical π orbitals; on three benchmarks the measured J was "
+                   "0–4 cm⁻¹ (×0.79–1.5) more positive than computed."
+                   + (f" BS-DFT B3LYP gave {p.usable_exchange()['J_cm']:.2f} cm⁻¹." if p.usable_exchange() else "")
+                   if mr else "B3LYP over-estimated |J| on all three benchmarks, by x3–3.7 for weakly coupled pairs, "
+                   "so the true gap is most likely near the low end.")]
         pT = p_triplet(J); pr = sorted(p_triplet(j) for j in (lo, hi))
         pct = lambda v: f"{100 * v:.0f}" if v >= 0.1 else f"{100 * v:.2g}"
         rng = f" ({pct(pr[0])}–{pct(pr[1])} % over the J interval)"

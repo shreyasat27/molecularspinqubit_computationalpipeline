@@ -18,6 +18,7 @@ Steps (each cached as JSON in the output folder):
   opt        only for SMILES/force-field geometries: UKS B3LYP/6-31G(d,p) optimisation (geomeTRIC)
   scf        UKS B3LYP(VWN3)/6-31G(d,p) cart, DF, high-spin state; Mulliken spins
   exchange   biradical only: broken-symmetry J (Yamaguchi), stability-checked
+  exchange_nevpt2  optional (nevpt2=True): CASSCF/NEVPT2 J on the radical pi orbitals; used instead of BS-DFT
   g          g tensor, Koseki 1e SOC + CPKS
   hyperfine  Fermi contact + spin dipolar tensors on every atom
   zfs        biradical only: distributed point-dipole D from the spin density
@@ -177,6 +178,7 @@ class Pipeline:
     basis: str = "6-31g(d,p)"
     max_memory: int = 3000
     log_fn: object = print
+    nevpt2: bool = False         # True: also compute J with CASSCF/NEVPT2 (tens of minutes for 60 atoms) and use it
     bs_stability: bool = True    # False: skip the (slow) stability check of the broken-symmetry solution
     level: str = "full"          # "full" | "screen" (skips g and ESEEM: faster, g set to the free-electron value)
 
@@ -280,7 +282,7 @@ class Pipeline:
         a = assess(p)
         steps = self.steps()
         hrs = p.scf_hours() or 0
-        est = {"opt": 15 * hrs, "scf": hrs, "exchange": 3 * hrs, "g": 1.5 * hrs, "hyperfine": 0.05, "zfs": 0.01,
+        est = {"opt": 15 * hrs, "scf": hrs, "exchange": 3 * hrs, "exchange_nevpt2": 4 * hrs, "g": 1.5 * hrs, "hyperfine": 0.05, "zfs": 0.01,
                "t2": 0.1, "t2_variants": 0.3, "eseem": 0.1, "score": 0}
         txt = report(p, self.spec.name)
         txt += "\n\n### Steps and estimated wall time (this Mac, single thread)\n\n"
@@ -296,7 +298,8 @@ class Pipeline:
     def steps(self) -> list[str]:
         k = self.kind()
         if k == "biradical":
-            st = ["scf", "exchange", "g", "hyperfine", "zfs", "t2", "t2_variants", "eseem", "score"]
+            st = ["scf", "exchange"] + (["exchange_nevpt2"] if self.nevpt2 else []) + \
+                 ["g", "hyperfine", "zfs", "t2", "t2_variants", "eseem", "score"]
         elif k == "monoradical":
             st = ["scf", "g", "hyperfine", "t2", "t2_variants", "eseem", "score"]
         else:
@@ -369,6 +372,25 @@ class Pipeline:
             d.setdefault("notes", []).append("BS stability check skipped")
         self.log(f"exchange: J = {r.J_cm:.3f} cm-1; notes {r.notes}")
         return self._save("exchange", d)
+
+    def exchange_nevpt2(self):
+        """J from SA-CASSCF + SC-NEVPT2 on the pi orbitals of the two radicals (msq.dft.multiref)."""
+        if (c := self._cached("exchange_nevpt2")) is not None:
+            return c
+        from .dft import multiref as mr
+        sites = mr.spin_sites(self.spec.symbols, self.spec.xyz, self.scf()["spin_pop"])
+        mf = mr.triplet_reference(self.spec.atom(), basis=self.basis, max_memory=self.max_memory,
+                                  chk=str(self.outdir / "nevpt2_rohf.chk"))
+        r = mr.automatic_exchange(mf, sites, log=self.log, orbitals=str(self.outdir / "nevpt2_orbitals.npy"))
+        r["sites"] = sites
+        self.log(f"exchange_nevpt2: J = {r.get('J_NEVPT2_cm', float('nan')):.3f} cm-1; notes {r['notes']}")
+        return self._save("exchange_nevpt2", r)
+
+    def usable_nevpt2(self):
+        r = self._cached("exchange_nevpt2")
+        if r and "J_NEVPT2_cm" in r and not any("unreliable" in n for n in r.get("notes", [])):
+            return r
+        return None
 
     def usable_exchange(self):
         """The exchange result, or None if it is missing or the calculation flagged it as unreliable."""
@@ -564,8 +586,10 @@ class Pipeline:
             if k == "biradical":
                 ps.add(Parameter("g2", units.G_E, "", "condition: free-electron g", kind="condition"))
         if k == "biradical":
-            ex = self.usable_exchange()
-            if ex:
+            ex, mr = self.usable_exchange(), self.usable_nevpt2()
+            if mr:
+                ps.add(accuracy.j_parameter(mr["J_NEVPT2_cm"], f"{out}/exchange_nevpt2.json", "J/CASSCF-NEVPT2"))
+            elif ex:
                 ps.add(accuracy.j_parameter(ex["J_cm"], f"{out}/exchange.json"))
             z = self._cached("zfs")
             if z:
@@ -612,7 +636,7 @@ class Pipeline:
         parts = [f"# Screening report: {self.spec.name}", "",
                  f"Conditions: B = {self.cond.B_T} T, T = {self.cond.T_K} K, "
                  f"{self.cond.t_pi_ns:g} ns pi pulse, solvent '{self.cond.solvent}'.", "",
-                 report(p, self.spec.name), "", "## Parameters", "", "```", ps.table(), "```", ""]
+                 self._applicability(p), "", "## Parameters", "", "```", ps.table(), "```", ""]
         if k == "biradical" and "J" not in ps:
             why = "; ".join(n for n in (self._cached("exchange") or {}).get("notes", []) if "unreliable" in n)
             parts += ["## Scorecard", "", f"Not evaluated: no usable J{f' ({why})' if why else ''}. Measure J, or delete "
@@ -653,6 +677,13 @@ class Pipeline:
             verdicts=[dict(criterion=v.criterion, observable=v.observable, lo=v.lo, hi=v.hi, unit=v.unit,
                            threshold=v.threshold, verdict=v.verdict) for v in res["verdicts"]] if res else []))
         self.log(f"report written: {_short(self.outdir / 'report.md')}")
+        return txt
+
+    def _applicability(self, p) -> str:
+        txt = report(p, self.spec.name)
+        if self.kind() == "biradical" and self.usable_nevpt2():
+            txt = txt.replace("| BS-DFT B3LYP, Yamaguchi | — |",
+                              "| CASSCF/NEVPT2 on the radical π orbitals (BS-DFT B3LYP for comparison) | — |")
         return txt
 
     def run(self, steps: list[str] | None = None) -> str:
