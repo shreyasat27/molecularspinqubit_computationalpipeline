@@ -16,7 +16,7 @@ GC(1e) [0.00018099 0.00028183 0.00024104]
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpfiwgvnb5
+_cderi_to_save = $TMPDIR/tmpfiwgvnb5
 
 WARN: Krylov solver reached subspace convergence but true residual |aop(x)+x-b| = 4.834e-08 exceeds tolerance 1.0e-09. Falling back to per-root solve.
 

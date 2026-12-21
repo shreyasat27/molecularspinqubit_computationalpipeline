@@ -1,0 +1,26 @@
+2026-12-19 13:40:16  [BTurea] opt: UKS B3LYP/6-31g(d,p) optimisation of 62 atoms (multiplicity 3)
+2026-12-19 18:09:11  [BTurea] opt: done in 16135 s
+2026-12-19 18:16:09  [BTurea] scf: E = -1190.35109593, <S2> = 2.0074, nbf = 570, 417 s
+2026-12-19 18:23:36  [BTurea] [BTurea B3LYP] HS E = -1190.35109593  <S2> = 2.0074  conv=True  447s
+2026-12-19 20:39:25  [BTurea] [BTurea B3LYP] BS instability followed: E = -1190.35109593
+2026-12-20 11:01:41  [BTurea] hyperfine: largest |A| H 4.07 MHz, N 42.06 MHz, F 0.00 MHz, P 0.00 MHz, B 0.00 MHz
+2026-12-20 11:01:41  [BTurea] zfs: D = -0.0483 GHz, E = 0.0000 GHz (single dipole -0.0496)
+2026-12-20 11:22:19  [BTurea] [BTurea B3LYP] HS E = -1190.35109593  <S2> = 2.0074  conv=True  1243s
+2026-12-20 12:18:06  [BTurea] [BTurea B3LYP] BS E = -1190.28369631  <S2> = 1.0000  conv=True  3346s
+2026-12-20 12:18:06  [BTurea] [BTurea B3LYP] J = 14684.387 cm-1  (2J = 880453.7 GHz)  ['BS energy 67.4 mEh ABOVE the triplet: probably an excited broken-symmetry solution; J unreliable', 'density fitting, auxbasis=def2-universal-jkfit']
+2026-12-20 12:18:08  [BTurea] exchange: J = 14684.387 cm-1; notes ['BS energy 67.4 mEh ABOVE the triplet: probably an excited broken-symmetry solution; J unreliable', 'density fitting, auxbasis=def2-universal-jkfit']
+2026-12-20 12:19:14  [BTurea] g: principal [2.00977 2.00615 2.00376], g_iso 2.00656 (4640 s)
+2026-12-20 12:20:46  [BTurea] t2 (H): T2 = 3.52 us, n = 2.69, 2192 bath spins, 89 s
+2026-12-20 12:22:14  [BTurea] t2 (H, molecule-d): T2 = 3.59 us, n = 2.72, 2192 bath spins, 87 s
+2026-12-20 12:24:37  [BTurea] t2 (D): T2 = 15.6 us, n = 2.09, 2192 bath spins, 143 s
+2026-12-20 12:27:13  [BTurea] t2 (D, molecule-d): T2 = 37.32 us, n = 2.71, 2192 bath spins, 155 s
+2026-12-20 12:27:13  [BTurea] eseem (X band): 14N modulation depth [0.916 0.979 0.997]
+2026-12-20 12:27:13  [BTurea] eseem (Q band): 14N modulation depth [0.984 0.988 0.995]
+2026-12-20 12:27:14  [BTurea] report written: results/bturea/screen/report.md
+2026-12-20 12:28:51  [BTurea] restart: initial density from exchange.hs.chk
+2026-12-20 12:31:33  [BTurea] [BTurea B3LYP] HS E = -1190.35109593  <S2> = 2.0074  conv=True  162s
+2026-12-20 12:36:59  [BTurea] [BTurea B3LYP] BS E = -1190.35109593  <S2> = 1.0074  conv=True  326s
+2026-12-20 12:36:59  [BTurea] [BTurea B3LYP] J = -0.001 cm-1  (2J = -0.0 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-20 12:37:00  [BTurea] exchange: J = -0.001 cm-1; notes ['density fitting, auxbasis=def2-universal-jkfit']
+2026-12-20 12:37:00  [BTurea] report written: results/bturea/screen/report.md
+2026-12-20 12:37:25  [BTurea] report written: results/bturea/screen/report.md

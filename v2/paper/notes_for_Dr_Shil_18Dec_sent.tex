@@ -1,0 +1,163 @@
+% Plain-language notes on the pipeline v2, for Dr Suranjan Shil. Written for Shreya to send.
+% Based on notes_for_Chumuiria.tex, plus the structure figure and the changes after Chumuiria's comments.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xurl,hyperref,xcolor,array,enumitem}
+\hypersetup{colorlinks=true,allcolors=blue!50!black}
+\graphicspath{{../figures/}}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+{\Large\bfseries Molecular spin-qubit pipeline, version 2: notes}\\[3pt]
+Shreya Satsangi, for Dr Suranjan Shil (with Chumuiria Debbarma) \hfill 18 December 2026
+
+\noindent\rule{\linewidth}{0.4pt}
+
+Dear Sir, these notes summarise in plain language the work since my internship, and the draft paper that came out of it. Chumuiria has read an earlier version. Her comments are answered in Section~6. I would be grateful for your advice on whether this is the right direction; Section~9 lists the specific questions.
+
+\section{What this is}
+\begin{itemize}
+\item A rebuilt version of the pipeline from my MAHE internship. It now has unit tests, a source for every number, and error bars that come from comparing with experiments.
+\item The question it answers: \emph{could this organic radical be a useful spin qubit, and what should an experimentalist measure first?}
+\item Main example: the cis diradical 1(c) from your IJQC 2015 paper. It has not been made, so its results are predictions. Every method is also checked on molecules that have been measured (Figure~\ref{fig:mols}).
+\item Code (public): \url{https://github.com/shreyasat27/molecularspinqubit_computationalpipeline/tree/main/v2}. The paper draft is not online.
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig0_structures.pdf}
+\caption{The molecules used. Shaded: the radical centres (one resonance form is drawn for the verdazyls, whose spin is spread over the ring nitrogens). (a) is the prediction; (b)--(g) have measured values that the pipeline is tested against.}
+\label{fig:mols}
+\end{figure}
+
+\section{The idea: turn each qubit criterion into something we can compute}
+The DiVincenzo criteria are general. For a two-spin molecule, each one depends on a few quantities that DFT and spin-dynamics codes can estimate:
+
+\begin{center}\small
+\begin{tabular}{L{4.0cm}L{5.0cm}L{5.6cm}}\toprule
+Criterion & What decides it & How we get it\\\midrule
+1. A well-defined qubit & which two levels form the qubit, and whether that line is isolated & exchange $J$, zero-field splitting $D$, $g$ and hyperfine tensors\\
+2. Initialisation & thermal polarisation at the working field and temperature & Boltzmann populations of the energy levels\\
+3. Long coherence & $T_2$ compared with the pulse time & $T_2$ from the nuclear spins around the molecule (CCE)\\
+4. Gates & pulse fidelity; a two-qubit coupling & simulated pulses\\
+5. Readout & a way to read a single molecule & not computable here (needs optics or chemistry)\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Convention:} $H=-2J\,\mathbf S_1\cdot\mathbf S_2$, so the singlet--triplet gap is $2J$.
+
+\textbf{Choosing the qubit.} If the coupling between the two spins is much larger than whatever makes them different ($g$ difference, hyperfine), the qubit is two levels of the triplet. If it is much smaller, each spin is its own qubit. In between, we use the singlet--$T_0$ pair. The pipeline makes this choice explicitly, with a factor of 10 as the cut-off. The $g$ difference now uses each centre's full $g$ tensor along the field, so two identical but tilted radicals count as different.
+
+\section{What the pipeline does}
+\begin{enumerate}
+\item Takes a molecule as a SMILES string or a structure file, builds the 3D structure, and finds its spin state and charge.
+\item Optimises the geometry with DFT (B3LYP).
+\item Computes $J$ (broken-symmetry DFT), the $g$ tensor, the hyperfine couplings and $D$.
+\item Computes $T_2$ (details in Section~6) for several solvents, with and without deuteration.
+\item Checks for strong $^{14}$N echo modulation (ESEEM).
+\item Gives a pass / fail / uncertain verdict for each criterion. Every number carries an error bar.
+\item Ends with a page for the experimentalist, ``before you go to the spectrometer'': where the signal is at X, Q and W band, the singlet--triplet gap, whether deuteration is worth it, the highest usable concentration, and what to measure for anything the pipeline cannot compute.
+\end{enumerate}
+It runs on a laptop for light-atom organic radicals with one or two unpaired electrons. For other molecules (metals, heavy atoms, more than two spins) it says what is missing, and which method would be needed.
+
+\section{Results for 1(c)}
+\begin{itemize}
+\item \textbf{$J$:} our code reproduces your published M06 value (13.16\,cm$^{-1}$) to 0.24\,cm$^{-1}$ at the same geometry. With B3LYP we get 9.5\,cm$^{-1}$. $J$ changes by up to 8\,cm$^{-1}$ between the published geometries, so the geometry matters as much as the functional.
+\item \textbf{Qubit:} 1(c) has a triplet ground state, and the singlet--triplet line is forbidden. The usable qubit is a transition inside the triplet, at 8.3--9.2\,GHz at X band (0.34\,T).
+\item \textbf{Initialisation:} at 4\,K and X band only about 5\% polarisation. It would need about 0.15\,K, or a higher field.
+\item \textbf{$T_2$:}
+  \begin{itemize}
+  \item about 4.3\,\textmu s in a normal (protonated) frozen solvent, with a likely range of 2.6--6.5\,\textmu s;
+  \item 17\,\textmu s from the molecule's own protons alone;
+  \item about 42\,\textmu s if both the molecule and the solvent are deuterated.
+  \end{itemize}
+  1(c) has nine methyl groups. Our tests (Section~5) show that deuterating only the solvent helps much less than predicted in that case, so a deuterated synthesis of the molecule is the step most likely to pay off.
+\item \textbf{$^{14}$N modulation:} one level of the triplet qubit is $m_S=0$, where the nitrogen nuclei feel no hyperfine field. So every electron flip also flips the nitrogen nuclei, and the echo is modulated almost completely at X and Q band. A clean qubit would need selective pulses on one hyperfine line.
+\end{itemize}
+
+\textbf{Scorecard:}
+\begin{center}\small
+\begin{tabular}{L{4.0cm}L{6.3cm}l}\toprule
+Criterion & Why & Verdict\\\midrule
+1. Qubit & good line, but the $^{14}$N modulation spoils it & uncertain\\
+2. Initialisation & 5\% polarisation at 4\,K & fail\\
+3. Coherence & $T_2/t_\pi\approx 230$--$580$; $10^4$ is the usual target & fail\\
+4. Gates & single-qubit pulses fine; no built-in two-qubit gate & uncertain\\
+5. Readout & no channel identified & uncertain\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth]{fig2_levels_1c.pdf}\\[-2pt]
+{\small Energy levels of 1(c), drawn with the published B3LYP $J=6.16$\,cm$^{-1}$ and a point-dipole $D$: the singlet lies $2J$ above the triplet (left); the two allowed qubit lines inside the triplet at X band (right).}
+\end{center}
+
+\section{How far can we trust the numbers?}
+Each method is compared with molecules that have been measured (Figure~\ref{fig:mols}):
+
+\begin{center}\small
+\begin{tabular}{L{2.4cm}L{6.4cm}L{5.8cm}}\toprule
+Quantity & Tested on & Result\\\midrule
+$J$ (B3LYP) & a strongly coupled biverdazyl, and two weakly coupled bis(verdazyl)s (para and meta) & sign always right; $|J|$ too large by $\times1.5$ (strong) and $\times3$--$3.7$ (weak)\\
+$g$ & TEMPO & within 0.0005 on every component\\
+Hyperfine & TEMPO $^{14}$N & about 14\% too small\\
+$D$ & biverdazyl & measured value lies inside our range\\
+$T_2$ & TEMPO, d18-TEMPO and a PROXYL; three published series, 12 cases & order right in every series; within $\times0.6$--$1.5$ in protonated solvent; unreliable in deuterated solvent\\
+$D$, qubit type & BTurea (running now) & measured spin distance 11.4\,\AA, $D=52.8$\,MHz, $J=-20.5$\,MHz\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{$J$:} B3LYP overestimates weak couplings about threefold. So for 1(c) the true $J$ is probably nearer the low end of 2.4--10.4\,cm$^{-1}$. That changes none of the conclusions. M06-2X does no better on the first test: $-580$\,cm$^{-1}$ for the biverdazyl (B3LYP $-569$, measured $-380$); the two bis(verdazyl)s are still running.
+\item \textbf{$T_2$:} in deuterated solvent the model fails in two ways. Without methyl groups it levels off too early, probably because the deuterium quadrupole coupling is missing. With protonated methyl groups it is far too optimistic, probably because the methyl groups move. The error bars now depend on which case applies.
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.5\linewidth]{fig10_t2_prediction.pdf}\\[-2pt]
+{\small Predicted vs measured $T_2$ for the three published series. Solid line: perfect agreement; dotted: a factor of 2.}
+\end{center}
+
+\section{Changes after Chumuiria's comments}
+\begin{itemize}
+\item \textbf{How $T_2$ is computed.} With PyCCE, an open-source code for the cluster-correlation expansion (pairs of nuclear spins, CCE-2). It simulates the Hahn-echo decay caused by the nuclear spins around the electron: the molecule's own $^1$H and $^{14}$N, with hyperfine couplings from our DFT, plus solvent protons placed at random at the real solvent density. It does not include $T_1$, methyl rotation or the deuterium quadrupole.
+\item \textbf{Time and resources.} An ordinary laptop and free software (PySCF, PyCCE, RDKit); the input is a SMILES string. For 1(c) (67 atoms) at the published geometry, the full run took about two hours, mostly $J$ (40 min) and $g$ (53 min); each $T_2$ takes 2--4 min. Starting from SMILES adds a DFT geometry optimisation, estimated at several hours for 60 atoms; the BTurea run will give the measured time. The pipeline prints a time estimate before it starts.
+\item \textbf{Other molecules.} The tests in Section~5 cover seven molecules (Figure~\ref{fig:mols}). The new one is BTurea, a bis-TEMPO biradical with measured spin distance, $D$ and $J$ (Hu et al., \emph{J.\ Chem.\ Phys.} 128, 052302, 2008). No organic biradical has every quantity measured, so each quantity is tested where it was measured. BTurea's $J$ ($-20.5$\,MHz $\approx 0.0007$\,cm$^{-1}$) is too small for broken-symmetry DFT to resolve, so the pipeline now reports such values only as an upper limit ($|J|<0.002$\,cm$^{-1}$).
+\item \textbf{CASSCF for $J$.} Chumuiria is right that broken-symmetry DFT is the weakest part, as the threefold overestimate shows. M06-2X did not fix it (Section~5). Next I will try CASSCF(2,2) with NEVPT2 on the same three verdazyl biradicals, and use it for $J$ if it agrees better with experiment.
+\item \textbf{Molecule images:} Figure~\ref{fig:mols}.
+\end{itemize}
+
+\section{What it cannot do yet}
+\begin{itemize}
+\item \textbf{$T_1$:} only a toy model, clearly labelled. A real $T_1$ needs spin--phonon calculations on the crystal (e.g.\ Lunghi's methods), which is beyond a laptop.
+\item \textbf{Readout:} not a spin-Hamiltonian property, so it cannot be computed here.
+\item \textbf{Methyl motion and deuterium quadrupole:} missing from the $T_2$ model.
+\item \textbf{Very weak $J$:} below about 0.002\,cm$^{-1}$ (66\,MHz) only an upper limit.
+\item \textbf{Site $g$ tensors:} DFT gives one $g$ for the triplet, so the $g$ difference between the two centres is taken as zero unless it is measured or each half is computed separately.
+\item \textbf{Metals, heavy atoms, more than two spins:} the pipeline recognises these and says what is needed, but cannot compute them.
+\end{itemize}
+
+\section{What I plan next}
+\begin{enumerate}
+\item Finish the M06-2X test of $J$ and the BTurea run (both running now).
+\item CASSCF(2,2)/NEVPT2 for $J$ on the three verdazyl biradicals, compared with experiment.
+\item Try the trans isomer 1(t) as a comparison, since switching changes both $J$ and $D$.
+\item Put the paper on arXiv once you and Chumuiria are happy with it.
+\end{enumerate}
+
+\section{Where I would like your advice}
+\begin{enumerate}
+\item Is this overall approach (criteria $\rightarrow$ computed quantities $\rightarrow$ scorecard plus a page for experimentalists) the right way to go, or would you frame it differently?
+\item For $J$ in 1(c): which active space and which dynamic-correlation method (NEVPT2, DDCI, \dots) would you trust? And which published 1(c) geometry should be the reference?
+\item Where does $J = 2.81$\,cm$^{-1}$ (used in the internship report) come from? I could not find it in the IJQC 2015 tables.
+\item Is BTurea a good measured test case, or is there a biradical you would suggest instead? Has 1(c), or something close to it, been synthesised, and does anyone you know have pulsed EPR to measure $T_2$ and $T_1$?
+\item Is anything in the physics wrong or missing that I should fix before this goes further?
+\item For the paper: the author order is Satsangi, Debbarma, Shil. Which affiliations should I use? And would arXiv followed by a journal such as PCCP or \emph{J.\ Phys.\ Chem.\ A} be appropriate?
+\end{enumerate}
+
+Thank you, Sir.\\
+Shreya
+
+\end{document}

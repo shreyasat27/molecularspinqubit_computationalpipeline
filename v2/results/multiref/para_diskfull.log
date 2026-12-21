@@ -1,0 +1,36 @@
+18:35:20 para: ROHF E=-1436.99433566 conv=True nbf=640 naux=3528 3102s
+18:36:31 auto: CASCI(14,10) occupations [1.9994, 1.9994, 1.9947, 1.9947, 1.9296, 1.9273, 1.003, 1.0007, 0.0783, 0.0729] -> CAS(6,6)
+18:36:31 CAS(6,6): restart from para_auto_6_6.npy
+Traceback (most recent call last):
+  File "scripts/run_multiref_J.py", line 77, in <module>
+    r = mr.exchange(mf, sites, *SPACES[key], log=log, orbitals=str(out / f"{name}_{key.replace(',', '_')}.npy"))
+  File "src/msq/dft/multiref.py", line 236, in exchange
+    mc.kernel(mo)
+    ~~~~~~~~~^^^^
+  File ".venv/lib/python3.13/site-packages/pyscf/mcscf/mc1step.py", line 875, in kernel
+    _kern(self, mo_coeff,
+    ~~~~~^^^^^^^^^^^^^^^^
+          tol=self.conv_tol, conv_tol_grad=self.conv_tol_grad,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          ci0=ci0, callback=callback, verbose=self.verbose)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/lib/python3.13/site-packages/pyscf/mcscf/mc1step.py", line 353, in kernel
+    eris = casscf.ao2mo(mo)
+  File ".venv/lib/python3.13/site-packages/pyscf/mcscf/df.py", line 170, in ao2mo
+    return _ERIS(self, mo_coeff, self.with_df)
+  File ".venv/lib/python3.13/site-packages/pyscf/mcscf/df.py", line 349, in __init__
+    fxpp[str(k)] = bufpp.transpose(1,2,0)
+    ~~~~^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/h5py/_hl/group.py", line 580, in __setitem__
+    ds = self.create_dataset(None, data=obj)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/h5py/_hl/group.py", line 240, in create_dataset
+    dsid = dataset.make_new_dset(group, shape, dtype, data, name, **kwds)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/h5py/_hl/dataset.py", line 192, in make_new_dset
+    dset_id.write(h5s.ALL, h5s.ALL, data)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5d.pyx", line 305, in h5py.h5d.DatasetID.write
+  File "h5py/_proxy.pyx", line 122, in h5py._proxy.dset_rw
+OSError: [Errno 28] Can't synchronously write data (file write failed: time = Sun Dec 20 18:37:10 2026
+, filename = '$TMPDIR/o8q6xzz9', file descriptor = 6, errno = 28, error message = 'No space left on device', buf = 0x7434c20000, total write size = 786432000, bytes this sub-write = 786432000, offset = 10223622144)

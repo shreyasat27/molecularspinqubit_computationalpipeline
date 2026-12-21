@@ -1,0 +1,4 @@
+2026-12-20 11:22:19  [BTurea] [BTurea B3LYP] HS E = -1190.35109593  <S2> = 2.0074  conv=True  1243s
+2026-12-20 12:18:06  [BTurea] [BTurea B3LYP] BS E = -1190.28369631  <S2> = 1.0000  conv=True  3346s
+2026-12-20 12:18:06  [BTurea] [BTurea B3LYP] J = 14684.387 cm-1  (2J = 880453.7 GHz)  ['BS energy 67.4 mEh ABOVE the triplet: probably an excited broken-symmetry solution; J unreliable', 'density fitting, auxbasis=def2-universal-jkfit']
+2026-12-20 12:18:08  [BTurea] exchange: J = 14684.387 cm-1; notes ['BS energy 67.4 mEh ABOVE the triplet: probably an excited broken-symmetry solution; J unreliable', 'density fitting, auxbasis=def2-universal-jkfit']

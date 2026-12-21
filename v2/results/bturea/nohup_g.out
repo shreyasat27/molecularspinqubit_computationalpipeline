@@ -1,0 +1,4 @@
+2026-12-20 11:01:41  [BTurea] hyperfine: largest |A| H 4.07 MHz, N 42.06 MHz, F 0.00 MHz, P 0.00 MHz, B 0.00 MHz
+2026-12-20 11:01:41  [BTurea] zfs: D = -0.0483 GHz, E = 0.0000 GHz (single dipole -0.0496)
+SOC(1e)/OZ [0.00759144 0.0012892  0.0036448 ]
+2026-12-20 12:19:14  [BTurea] g: principal [2.00977 2.00615 2.00376], g_iso 2.00656 (4640 s)

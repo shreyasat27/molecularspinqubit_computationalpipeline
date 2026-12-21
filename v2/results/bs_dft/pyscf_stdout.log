@@ -1,5 +1,5 @@
 2026-12-14 19:26:18  start; pyscf 2.15.0; jobs all
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -74,7 +74,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Mon Dec 14 19:26:18 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -176,7 +176,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UM06_M06.hs.chk
+chkfile to save SCF result = results/bs_dft/1c_UM06_M06.hs.chk
 max_memory 3000 MB (current use 114 MB)
 number electrons alpha = 129  beta = 127
 XC library pyscf.dft.libxc version 7.1.2
@@ -198,7 +198,7 @@ tot grids = 1498152
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpbld8mzq7
+_cderi_to_save = $TMPDIR/tmpbld8mzq7
 init E= -1606.55778041121
   alpha nocc = 129  HOMO = -0.208901305699731  LUMO = -0.150159637383355
   beta  nocc = 127  HOMO = -0.261770227559142  LUMO = -0.209924831390247
@@ -296,7 +296,7 @@ cycle= 22 E= -1600.20576261448  delta_E= -8.52e-10  |g|= 1.49e-05  |ddm|= 8.08e-
 Extra cycle  E= -1600.20576261459  delta_E= -1.09e-10  |g|= 2.53e-05  |ddm|= 4.8e-05
 converged SCF energy = -1600.20576261459  <S^2> = 2.0388294  2S+1 = 3.0257755
 2026-12-15 10:31:53  [1(c)@UM06 M06] HS E = -1600.20576261  <S2> = 2.0388  conv=True  54335s
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -371,7 +371,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 10:31:53 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -498,7 +498,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UM06_M06.bs.chk
+chkfile to save SCF result = results/bs_dft/1c_UM06_M06.bs.chk
 max_memory 3000 MB (current use 601 MB)
 number electrons alpha = 128  beta = 128
 XC library pyscf.dft.libxc version 7.1.2
@@ -520,7 +520,7 @@ tot grids = 1498152
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpfp7ybh6o
+_cderi_to_save = $TMPDIR/tmpfp7ybh6o
 init E= -1600.18271515539
   alpha nocc = 128  HOMO = -0.199726585016166  LUMO = -0.140380866060554
   beta  nocc = 128  HOMO = -0.131859130425221  LUMO = -0.104985267693924
@@ -612,7 +612,7 @@ converged SCF energy = -1600.20570369803  <S^2> = 1.0377891  2S+1 = 2.2696159
 2026-12-15 11:31:47  [1(c)@UM06 M06] BS E = -1600.20570370  <S2> = 1.0378  conv=True  3593s
 2026-12-15 11:31:47  [1(c)@UM06 M06] J = 12.917 cm-1  (2J = 774.5 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
 2026-12-15 11:31:48  1c_UM06_M06: J = 12.917 cm-1; site spins BS {'NO_A': -0.8228225372328348, 'NO_B': 0.8209707864290912}; 57929s total
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -687,7 +687,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 11:31:48 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -789,7 +789,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UM06_B3LYP.hs.chk
+chkfile to save SCF result = results/bs_dft/1c_UM06_B3LYP.hs.chk
 max_memory 3000 MB (current use 614 MB)
 number electrons alpha = 129  beta = 127
 XC library pyscf.dft.libxc version 7.1.2
@@ -810,7 +810,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpckouhm2j
+_cderi_to_save = $TMPDIR/tmpckouhm2j
 init E= -1606.99873499608
   alpha nocc = 129  HOMO = -0.20589423643289  LUMO = -0.150084379946843
   beta  nocc = 127  HOMO = -0.258561579120214  LUMO = -0.20692023669581
@@ -904,7 +904,7 @@ cycle= 21 E= -1601.24596519964  delta_E= -6.37e-10  |g|= 2.08e-05  |ddm|= 5.4e-0
 Extra cycle  E= -1601.24596519943  delta_E= 2.16e-10  |g|= 4.28e-05  |ddm|= 7.05e-05
 converged SCF energy = -1601.24596519943  <S^2> = 2.0370017  2S+1 = 3.0245672
 2026-12-15 11:51:22  [1(c)@UM06 B3LYP] HS E = -1601.24596520  <S2> = 2.0370  conv=True  1174s
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -979,7 +979,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 11:51:22 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -1106,7 +1106,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UM06_B3LYP.bs.chk
+chkfile to save SCF result = results/bs_dft/1c_UM06_B3LYP.bs.chk
 max_memory 3000 MB (current use 598 MB)
 number electrons alpha = 128  beta = 128
 XC library pyscf.dft.libxc version 7.1.2
@@ -1127,7 +1127,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpqd795oiw
+_cderi_to_save = $TMPDIR/tmpqd795oiw
 init E= -1601.21732464175
   alpha nocc = 128  HOMO = -0.185747852674219  LUMO = -0.13886650984522
   beta  nocc = 128  HOMO = -0.122934603674874  LUMO = -0.106623011628537
@@ -1219,7 +1219,7 @@ converged SCF energy = -1601.24592200975  <S^2> = 1.0363474  2S+1 = 2.2683452
 2026-12-15 12:10:52  [1(c)@UM06 B3LYP] BS E = -1601.24592201  <S2> = 1.0363  conv=True  1170s
 2026-12-15 12:10:52  [1(c)@UM06 B3LYP] J = 9.473 cm-1  (2J = 568.0 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
 2026-12-15 12:10:53  1c_UM06_B3LYP: J = 9.473 cm-1; site spins BS {'NO_A': -0.8145094697398247, 'NO_B': 0.8123186247647811}; 2345s total
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -1294,7 +1294,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 12:10:53 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -1396,7 +1396,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UM06_PBE0.hs.chk
+chkfile to save SCF result = results/bs_dft/1c_UM06_PBE0.hs.chk
 max_memory 3000 MB (current use 622 MB)
 number electrons alpha = 129  beta = 127
 XC library pyscf.dft.libxc version 7.1.2
@@ -1418,7 +1418,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpgc3jr69n
+_cderi_to_save = $TMPDIR/tmpgc3jr69n
 init E= -1605.53898583458
   alpha nocc = 129  HOMO = -0.202849054926831  LUMO = -0.14687520781463
   beta  nocc = 127  HOMO = -0.258087559100027  LUMO = -0.203922212612837
@@ -1520,7 +1520,7 @@ cycle= 23 E= -1599.44712499995  delta_E= -3.51e-10  |g|= 1.17e-05  |ddm|= 5.35e-
 Extra cycle  E= -1599.44712499992  delta_E= 2.55e-11  |g|= 2.03e-05  |ddm|= 3.62e-05
 converged SCF energy = -1599.44712499992  <S^2> = 2.0489357  2S+1 = 3.0324483
 2026-12-15 12:31:55  [1(c)@UM06 PBE0] HS E = -1599.44712500  <S2> = 2.0489  conv=True  1261s
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -1595,7 +1595,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 12:31:55 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -1722,7 +1722,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UM06_PBE0.bs.chk
+chkfile to save SCF result = results/bs_dft/1c_UM06_PBE0.bs.chk
 max_memory 3000 MB (current use 783 MB)
 number electrons alpha = 128  beta = 128
 XC library pyscf.dft.libxc version 7.1.2
@@ -1744,7 +1744,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmplcl8iyi0
+_cderi_to_save = $TMPDIR/tmplcl8iyi0
 init E= -1599.42980370395
   alpha nocc = 128  HOMO = -0.192512208725283  LUMO = -0.141043682522952
   beta  nocc = 128  HOMO = -0.117533780274662  LUMO = -0.0922364662897071
@@ -1840,7 +1840,7 @@ converged SCF energy = -1599.447079895  <S^2> = 1.0486971  2S+1 = 2.2792079
 2026-12-15 12:49:23  [1(c)@UM06 PBE0] BS E = -1599.44707990  <S2> = 1.0487  conv=True  1048s
 2026-12-15 12:49:23  [1(c)@UM06 PBE0] J = 9.897 cm-1  (2J = 593.4 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
 2026-12-15 12:49:23  1c_UM06_PBE0: J = 9.897 cm-1; site spins BS {'NO_A': -0.8265276408924658, 'NO_B': 0.8227532564866915}; 2310s total
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -1915,7 +1915,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 12:49:24 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -2017,7 +2017,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UPBEPBE_PBE0.hs.chk
+chkfile to save SCF result = results/bs_dft/1c_UPBEPBE_PBE0.hs.chk
 max_memory 3000 MB (current use 672 MB)
 number electrons alpha = 129  beta = 127
 XC library pyscf.dft.libxc version 7.1.2
@@ -2039,7 +2039,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpaq6p4075
+_cderi_to_save = $TMPDIR/tmpaq6p4075
 init E= -1604.76506496241
   alpha nocc = 129  HOMO = -0.203377536443703  LUMO = -0.149380703196611
   beta  nocc = 127  HOMO = -0.251588836017061  LUMO = -0.204233173848074
@@ -2149,7 +2149,7 @@ cycle= 25 E= -1599.4410423295  delta_E= -2.49e-10  |g|= 2.1e-05  |ddm|= 4.12e-05
 Extra cycle  E= -1599.44104232896  delta_E= 5.48e-10  |g|= 4.68e-05  |ddm|= 7.44e-05
 converged SCF energy = -1599.44104232896  <S^2> = 2.0603781  2S+1 = 3.0399856
 2026-12-15 13:11:11  [1(c)@UPBEPBE PBE0] HS E = -1599.44104233  <S2> = 2.0604  conv=True  1307s
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -2224,7 +2224,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 13:11:11 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -2351,7 +2351,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UPBEPBE_PBE0.bs.chk
+chkfile to save SCF result = results/bs_dft/1c_UPBEPBE_PBE0.bs.chk
 max_memory 3000 MB (current use 733 MB)
 number electrons alpha = 128  beta = 128
 XC library pyscf.dft.libxc version 7.1.2
@@ -2373,7 +2373,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmp1paw8ngn
+_cderi_to_save = $TMPDIR/tmp1paw8ngn
 init E= -1599.42608597562
   alpha nocc = 128  HOMO = -0.19316329943966  LUMO = -0.137091458099632
   beta  nocc = 128  HOMO = -0.124308253328915  LUMO = -0.0947032544920097
@@ -2473,7 +2473,7 @@ converged SCF energy = -1599.44103224926  <S^2> = 1.0635871  2S+1 = 2.2922365
 2026-12-15 13:30:06  [1(c)@UPBEPBE PBE0] BS E = -1599.44103225  <S2> = 1.0636  conv=True  1134s
 2026-12-15 13:30:06  [1(c)@UPBEPBE PBE0] J = 2.219 cm-1  (2J = 133.1 GHz)  ['density fitting, auxbasis=def2-universal-jkfit']
 2026-12-15 13:30:06  1c_UPBEPBE_PBE0: J = 2.219 cm-1; site spins BS {'NO_A': -0.8213032014880948, 'NO_B': 0.8196947918645314}; 2443s total
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -2548,7 +2548,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 13:30:07 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -2650,7 +2650,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UPBEPBE_B3LYP.hs.chk
+chkfile to save SCF result = results/bs_dft/1c_UPBEPBE_B3LYP.hs.chk
 max_memory 3000 MB (current use 388 MB)
 number electrons alpha = 129  beta = 127
 XC library pyscf.dft.libxc version 7.1.2
@@ -2671,7 +2671,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpd0yyhtua
+_cderi_to_save = $TMPDIR/tmpd0yyhtua
 init E= -1606.26818157486
   alpha nocc = 129  HOMO = -0.206426750854808  LUMO = -0.152625766180994
   beta  nocc = 127  HOMO = -0.252171962116841  LUMO = -0.207251942808954
@@ -2781,7 +2781,7 @@ cycle= 24 E= -1601.24681727007  delta_E= -4.58e-10  |g|= 1.24e-05  |ddm|= 5.83e-
 Extra cycle  E= -1601.24681726982  delta_E= 2.4e-10  |g|= 2.85e-05  |ddm|= 4.6e-05
 converged SCF energy = -1601.24681726982  <S^2> = 2.0447466  2S+1 = 3.0296842
 2026-12-15 13:51:55  [1(c)@UPBEPBE B3LYP] HS E = -1601.24681727  <S2> = 2.0447  conv=True  1308s
-#INFO: **** input file is /Users/shreyasat/Desktop/Molecular_Qubit/scripts/run_bs_1c.py ****
+#INFO: **** input file is scripts/run_bs_1c.py ****
 """BS-DFT J for diradical 1(c) at SI geometries.  Long: run in the background.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/run_bs_1c.py [job-id ...]
@@ -2856,7 +2856,7 @@ Python 3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-
 numpy 2.4.6  scipy 1.18.1  h5py 3.16.0
 Date: Tue Dec 15 13:51:55 2026
 PySCF version 2.15.0
-PySCF path  /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf
+PySCF path  .venv/lib/python3.13/site-packages/pyscf
 
 [CONFIG] conf_file None
 [INPUT] verbose = 4
@@ -2983,7 +2983,7 @@ SCF conv_tol = 1e-09
 SCF conv_tol_grad = None
 SCF max_cycles = 200
 direct_scf = False
-chkfile to save SCF result = /Users/shreyasat/Desktop/Molecular_Qubit/results/bs_dft/1c_UPBEPBE_B3LYP.bs.chk
+chkfile to save SCF result = results/bs_dft/1c_UPBEPBE_B3LYP.bs.chk
 max_memory 3000 MB (current use 704 MB)
 number electrons alpha = 128  beta = 128
 XC library pyscf.dft.libxc version 7.1.2
@@ -3004,7 +3004,7 @@ tot grids = 806552
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = def2-universal-jkfit
 max_memory = 3000
-_cderi_to_save = /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmp5gj_0x2z
+_cderi_to_save = $TMPDIR/tmp5gj_0x2z
 init E= -1601.23125953183
   alpha nocc = 128  HOMO = -0.187281095931528  LUMO = -0.135913452644899
   beta  nocc = 128  HOMO = -0.126037148037459  LUMO = -0.101551162657901

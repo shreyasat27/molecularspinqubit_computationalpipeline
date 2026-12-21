@@ -37,10 +37,10 @@ Current date and time: 2026-12-16 16:49:57
 #========================================================#
 #| [92m    Arguments passed to driver run_optimizer():     [0m |#
 #========================================================#
-constraints               /Users/shreyasat/Desktop/Molecular_Qubit/results/biverdazyl/constraints.txt 
+constraints               results/biverdazyl/constraints.txt 
 customengine              <pyscf.geomopt.geometric_solver.PySCFEngine object at 0x10e901160> 
-input                     /var/folders/45/yv52f3rn2r15z_86trmcthxm0000gn/T/tmpmtt4bqif/6650dc32-aa94-4866-b44a-46f052b32732 
-logIni                    /Users/shreyasat/Desktop/Molecular_Qubit/.venv/lib/python3.13/site-packages/pyscf/geomopt/log.ini 
+input                     $TMPDIR/tmpmtt4bqif/6650dc32-aa94-4866-b44a-46f052b32732 
+logIni                    .venv/lib/python3.13/site-packages/pyscf/geomopt/log.ini 
 maxiter                   80 
 ----------------------------------------------------------
 Custom engine selected.

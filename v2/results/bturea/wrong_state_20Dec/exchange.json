@@ -1,0 +1,43 @@
+{
+ "system": "BTurea",
+ "xc": "B3LYP",
+ "xc_pyscf": "b3lypg",
+ "basis": "6-31g(d,p)",
+ "cart": true,
+ "density_fit": true,
+ "grid_level": 3,
+ "hs": {
+  "label": "HS",
+  "spin2S": 2,
+  "energy": -1190.351095929971,
+  "s2": 2.0073626982521375,
+  "converged": true,
+  "cycles": 14,
+  "seconds": 1243.0642688274384,
+  "site_spins": {
+   "A": 0.9843407859699993,
+   "B": 0.9843583057497722
+  }
+ },
+ "bs": {
+  "label": "BS",
+  "spin2S": 0,
+  "energy": -1190.2836963079517,
+  "s2": 0.9999997383146564,
+  "converged": true,
+  "cycles": 22,
+  "seconds": 3345.886353969574,
+  "site_spins": {
+   "A": -0.0001968269805628234,
+   "B": -0.0001980379676776249
+  }
+ },
+ "J_cm": 14684.386646137096,
+ "J_ghz": 440226.8366867816,
+ "gap_2J_ghz": 880453.6733735632,
+ "notes": [
+  "BS energy 67.4 mEh ABOVE the triplet: probably an excited broken-symmetry solution; J unreliable",
+  "density fitting, auxbasis=def2-universal-jkfit",
+  "BS stability check skipped"
+ ]
+}
